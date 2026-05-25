@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduCore – Accountant</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #f0f4f8;
+  --card: #ffffff;
+  --primary: #1b4f72;
+  --primary-light: #2e86c1;
+  --primary-pale: #d6eaf8;
+  --green: #1a7a4a;
+  --green-pale: #d4efdf;
+  --red: #b03a2e;
+  --red-pale: #fadbd8;
+  --orange: #d35400;
+  --orange-pale: #fdebd0;
+  --accent: #f0a500;
+  --text: #1a202c;
+  --text-dim: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 2px 16px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  --sidebar-w: 220px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* ── LOGIN ── */
+#loginScreen {
+  position: fixed; inset: 0;
+  background: linear-gradient(145deg, #0d2d47 0%, #1b4f72 60%, #0d2d47 100%);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+  flex-direction: column;
+  gap: 16px;
+}
+#loginScreen.hidden { display: none; }
+
+.login-card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 42px 38px;
+  width: 360px;
+  max-width: 94vw;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.35);
+  animation: popIn .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn {
+  from { opacity:0; transform:scale(.9) translateY(20px); }
+  to   { opacity:1; transform:scale(1) translateY(0); }
+}
+.login-brand {
+  text-align: center;
+  margin-bottom: 30px;
+}
+.login-icon {
+  width: 64px; height: 64px;
+  background: var(--primary-pale);
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px;
+}
+.login-icon svg { width: 32px; height: 32px; fill: var(--primary); }
+.login-brand h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.5rem;
+  color: var(--primary);
+}
+.login-brand p { font-size: 0.75rem; color: var(--text-dim); margin-top: 3px; }
+.login-role-badge {
+  display: inline-block;
+  background: var(--green-pale);
+  color: var(--green);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-top: 8px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.login-field { margin-bottom: 16px; }
+.login-field label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.login-field input {
+  width: 100%;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  padding: 12px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s;
+}
+.login-field input:focus { border-color: var(--primary-light); }
+.login-err {
+  background: var(--red-pale);
+  color: var(--red);
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+  display: none;
+  animation: shake .3s ease;
+}
+.login-err.show { display: block; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}
+}
+.btn-login {
+  width: 100%;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 11px;
+  padding: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s, transform .15s;
+  letter-spacing: 0.02em;
+}
+.btn-login:hover { background: var(--primary-light); transform: translateY(-1px); }
+.login-footer { font-size: 0.68rem; color: rgba(255,255,255,0.4); text-align: center; }
+.login-footer strong { color: rgba(255,255,255,0.7); }
+
+/* ── APP SHELL ── */
+#appShell { display: none; }
+#appShell.visible { display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--primary);
+  position: fixed;
+  top:0; left:0; bottom:0;
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+}
+.sidebar-brand {
+  padding: 22px 18px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-brand .edu {
+  font-family: 'Fraunces', serif;
+  font-size: 1.3rem;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+.sidebar-brand .edu span { color: var(--accent); }
+.sidebar-brand p { font-size: 0.65rem; color: rgba(255,255,255,0.4); margin-top: 2px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.sidebar-user {
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.user-av {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.82rem; color: #fff;
+  flex-shrink: 0;
+}
+.user-name { font-size: 0.82rem; font-weight: 600; color: #fff; }
+.user-role { font-size: 0.65rem; color: rgba(255,255,255,0.45); }
+.online-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #3bff8f;
+  box-shadow: 0 0 6px #3bff8f;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.sidebar-nav { flex:1; padding: 14px 0; overflow-y: auto; }
+.nav-label {
+  font-size: 0.6rem;
+  color: rgba(255,255,255,0.28);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 10px 18px 5px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 18px;
+  cursor: pointer;
+  color: rgba(255,255,255,0.55);
+  font-size: 0.83rem;
+  font-weight: 500;
+  border-left: 3px solid transparent;
+  transition: all .2s;
+}
+.nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+.nav-item.active { background: rgba(255,255,255,0.1); color: #fff; border-left-color: var(--accent); }
+.nav-item svg { width:17px; height:17px; flex-shrink:0; }
+
+.sidebar-footer { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,0.08); }
+.btn-signout {
+  width: 100%;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 9px;
+  padding: 9px;
+  color: rgba(255,255,255,0.6);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  transition: all .2s;
+}
+.btn-signout:hover { background: var(--red-pale); color: var(--red); border-color: transparent; }
+.btn-signout svg { width:14px; height:14px; }
+
+/* ── MAIN ── */
+.main { margin-left: var(--sidebar-w); flex:1; display:flex; flex-direction:column; }
+
+/* ── TOPBAR ── */
+.topbar {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 0 26px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top:0; z-index:50;
+  box-shadow: var(--shadow);
+}
+.topbar-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1.1rem;
+  color: var(--primary);
+}
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.datetime {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+/* ── CONTENT ── */
+.content { padding: 24px; flex:1; }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; animation: fadeUp .3s ease both; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── STAT ROW ── */
+.stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.stat-top { display: flex; align-items: center; justify-content: space-between; }
+.stat-ic {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.stat-ic svg { width:19px; height:19px; }
+.stat-ic.green { background: var(--green-pale); }
+.stat-ic.green svg { fill: var(--green); }
+.stat-ic.orange { background: var(--orange-pale); }
+.stat-ic.orange svg { fill: var(--orange); }
+.stat-ic.blue { background: var(--primary-pale); }
+.stat-ic.blue svg { fill: var(--primary); }
+.stat-val { font-family: 'Fraunces', serif; font-size: 1.6rem; color: var(--text); }
+.stat-lbl { font-size: 0.73rem; color: var(--text-dim); font-weight: 500; }
+
+/* ── SECTION ── */
+.sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.sec-title { font-family: 'Fraunces', serif; font-size: 1rem; color: var(--primary); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px; border-radius: 10px;
+  font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 600;
+  cursor: pointer; border: none; transition: all .2s;
+}
+.btn svg { width:14px; height:14px; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-light); }
+.btn-primary svg { fill:#fff; }
+.btn-green { background: var(--green); color: #fff; }
+.btn-green:hover { background: #1a6b3f; }
+.btn-green svg { fill:#fff; }
+.btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--border); }
+.btn-outline:hover { border-color: var(--primary); background: var(--primary-pale); }
+
+/* ── FORM CARD ── */
+.form-card {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+.form-card-title {
+  font-family: 'Fraunces', serif;
+  font-size: 0.95rem;
+  color: var(--primary);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.form-card-title svg { width:18px; height:18px; fill: var(--primary); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1/-1; }
+.form-group label {
+  font-size: 0.68rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--text-dim);
+}
+.form-group input, .form-group select {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem; color: var(--text);
+  outline: none; transition: border-color .2s;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--primary-light); background: #fff; }
+.form-group input[readonly] { background: var(--primary-pale); color: var(--primary); font-weight: 600; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+
+/* ── TABLE ── */
+.table-wrap {
+  background: var(--card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+table { width:100%; border-collapse:collapse; }
+thead tr { background: var(--bg); }
+th { padding: 11px 14px; text-align:left; font-size:0.68rem; font-weight:700; color:var(--text-dim); letter-spacing:0.06em; text-transform:uppercase; border-bottom:1px solid var(--border); }
+td { padding: 12px 14px; font-size:0.82rem; border-bottom:1px solid var(--border); color:var(--text); }
+tr:last-child td { border-bottom:none; }
+tbody tr { transition: background .15s; }
+tbody tr:hover { background: #f8fafc; }
+
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 0.68rem; font-weight: 700;
+}
+.badge-green { background: var(--green-pale); color: var(--green); }
+.badge-red { background: var(--red-pale); color: var(--red); }
+.badge-orange { background: var(--orange-pale); color: var(--orange); }
+.badge-blue { background: var(--primary-pale); color: var(--primary); }
+
+/* ── SUCCESS TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 28px; right: 28px;
+  background: var(--green);
+  color: #fff;
+  border-radius: 14px;
+  padding: 14px 22px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  box-shadow: 0 8px 24px rgba(26,122,74,0.4);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  z-index: 9000;
+  animation: slideInRight .3s ease;
+}
+.toast.show { display: flex; }
+@keyframes slideInRight {
+  from { transform: translateX(60px); opacity:0; }
+  to   { transform: translateX(0); opacity:1; }
+}
+.toast svg { width:18px; height:18px; fill:#fff; }
+
+/* ── TERM BUTTONS ── */
+.term-btn { background:transparent; border:none; border-radius:8px; padding:6px 12px; font-family:'DM Sans',sans-serif; font-size:0.75rem; font-weight:600; cursor:pointer; color:var(--text-dim); transition:all .2s; }
+.term-btn.active { background:var(--primary); color:#fff; }
+.term-btn:hover:not(.active) { background:var(--primary-pale); color:var(--primary); }
+
+/* ── WORKER CARD ── */
+.workers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 14px; margin-bottom: 24px; }
+.worker-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: transform .2s, box-shadow .2s;
+}
+.worker-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.worker-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.worker-av {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.9rem; color: #fff; flex-shrink:0;
+}
+.worker-name { font-weight: 700; font-size: 0.88rem; }
+.worker-role { font-size: 0.72rem; color: var(--text-dim); }
+.worker-pay { font-family: 'Fraunces', serif; font-size: 1.1rem; color: var(--green); margin-bottom: 4px; }
+.worker-freq { font-size: 0.7rem; color: var(--text-dim); }
+.pay-worker-btn {
+  width: 100%; margin-top: 12px;
+  background: var(--green-pale);
+  color: var(--green);
+  border: none; border-radius: 9px; padding: 8px;
+  font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; transition: all .2s;
+}
+.pay-worker-btn:hover { background: var(--green); color: #fff; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px) {
+  .sidebar { width: 56px; }
+  .sidebar-brand p, .sidebar-brand .tagline, .nav-item span, .nav-label,
+  .user-name, .user-role, .sidebar-brand h2 { display:none; }
+  .main { margin-left: 56px; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-icon">
+        <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+      </div>
+      <h1>EduCore</h1>
+      <p>Greenhill Academy · School Management</p>
+      <span class="login-role-badge">Accountant Portal</span>
+    </div>
+    <div class="login-field">
+      <label>Your Name</label>
+      <input type="text" id="loginName" placeholder="e.g. Sarah Namukasa"/>
+    </div>
+    <div class="login-field">
+      <label>PIN</label>
+      <input type="password" id="loginPin" placeholder="Enter your PIN" maxlength="6" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div class="login-err" id="loginErr">❌ Incorrect name or PIN. Try again.</div>
+    <button class="btn-login" onclick="doLogin()">Sign In</button>
+  </div>
+  <div class="login-footer">Powered by <strong>Nexlora Digital Systems</strong></div>
+</div>
+
+<!-- APP -->
+<div id="appShell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="edu">Edu<span>Core</span></div>
+      <p>Accountant Portal</p>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-av" id="sidebarAv">AC</div>
+      <div>
+        <div class="user-name" id="sidebarName">Accountant</div>
+        <div class="user-role">Finance Staff</div>
+      </div>
+      <div class="online-dot"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Finance</div>
+      <div class="nav-item active" onclick="showPage('payments',this)">
+        <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+        <span>Fee Payments</span>
+      </div>
+      <div class="nav-item" onclick="showPage('expenses',this)">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/></svg>
+        <span>Expenses</span>
+      </div>
+      <div class="nav-label">Staff</div>
+      <div class="nav-item" onclick="showPage('workers',this)">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        <span>Workers Payroll</span>
+      </div>
+      <div class="nav-label">Records</div>
+      <div class="nav-item" onclick="showPage('history',this)">
+        <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0013 21a9 9 0 000-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+        <span>Payment History</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-signout" onclick="doSignout()">
+        <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="topbarTitle">Fee Payments</span>
+      <div class="topbar-right">
+        <div style="display:flex;gap:6px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:4px;">
+          <button class="term-btn active" onclick="selectTerm(1,this)">Term 1</button>
+          <button class="term-btn" onclick="selectTerm(2,this)">Term 2</button>
+          <button class="term-btn" onclick="selectTerm(3,this)">Term 3</button>
+        </div>
+        <span class="datetime" id="datetimeDisplay"></span>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ══ PAYMENTS PAGE ══ -->
+      <div id="page-payments" class="page active">
+
+        <div class="stat-row">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-ic green"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></div>
+            </div>
+            <div class="stat-val" id="statTotalPaid">UGX 0</div>
+            <div class="stat-lbl">Total Collected Today</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-ic blue"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div>
+            </div>
+            <div class="stat-val" id="statPayCount">0</div>
+            <div class="stat-lbl">Payments Today</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-ic orange"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div>
+            </div>
+            <div class="stat-val" id="statPending">0</div>
+            <div class="stat-lbl">Students With Balance</div>
+          </div>
+        </div>
+
+        <!-- Record Payment Form -->
+        <div class="form-card">
+          <div class="form-card-title">
+            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            Record Fee Payment
+          </div>
+          <div class="form-grid">
+            <div class="form-group full" style="position:relative">
+              <label>Student Name</label>
+              <input type="text" id="payStudentName" placeholder="Start typing name..." oninput="searchStudents(this.value)" autocomplete="off"/>
+              <div id="studentDropdown" style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--primary-light);border-radius:10px;box-shadow:var(--shadow-lg);z-index:200;display:none;max-height:200px;overflow-y:auto;margin-top:4px;"></div>
+            </div>
+            <div class="form-group">
+              <label>Student ID</label>
+              <input type="text" id="payStudentId" readonly placeholder="Auto-filled"/>
+            </div>
+            <div class="form-group">
+              <label>Class</label>
+              <input type="text" id="payClass" readonly placeholder="Auto-filled"/>
+            </div>
+            <div class="form-group">
+              <label>Current Balance</label>
+              <input type="text" id="payCurrentBal" readonly placeholder="Auto-filled"/>
+            </div>
+            <div class="form-group">
+              <label>Amount Paying (UGX)</label>
+              <input type="number" id="payAmount" placeholder="e.g. 300000" oninput="calcNewBalance()"/>
+            </div>
+            <div class="form-group">
+              <label>New Balance (UGX)</label>
+              <input type="text" id="payNewBal" readonly placeholder="Auto-calculated"/>
+            </div>
+            <div class="form-group">
+              <label>Payment Method</label>
+              <select id="payMethod">
+                <option>Cash</option>
+                <option>Mobile Money</option>
+                <option>Bank Transfer</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Received By</label>
+              <input type="text" id="payReceivedBy" readonly placeholder="Auto-filled"/>
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="text" id="payDate" readonly/>
+            </div>
+            <div class="form-group">
+              <label>Time</label>
+              <input type="text" id="payTime" readonly/>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-outline" onclick="clearPayForm()">Clear</button>
+            <button class="btn btn-green" onclick="submitPayment()">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              Record Payment
+            </button>
+          </div>
+        </div>
+
+        <!-- Today's payments -->
+        <div class="sec-head">
+          <span class="sec-title">Today's Payments</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th><th>Class</th><th>Paid</th><th>Balance</th><th>Method</th><th>Time</th><th>By</th>
+              </tr>
+            </thead>
+            <tbody id="payHistoryBody">
+              <tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-dim)">No payments recorded today yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ EXPENSES PAGE ══ -->
+      <div id="page-expenses" class="page">
+        <div class="form-card">
+          <div class="form-card-title">
+            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            Record Expense
+          </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Description</label>
+              <input type="text" id="expDesc" placeholder="e.g. Chalk and stationery"/>
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select id="expCat">
+                <option>Supplies</option>
+                <option>Utilities</option>
+                <option>Maintenance</option>
+                <option>Payroll</option>
+                <option>Activities</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Amount (UGX)</label>
+              <input type="number" id="expAmount" placeholder="e.g. 150000"/>
+            </div>
+            <div class="form-group">
+              <label>Approved By</label>
+              <input type="text" id="expApproved" placeholder="e.g. Principal Okello"/>
+            </div>
+            <div class="form-group">
+              <label>Recorded By</label>
+              <input type="text" id="expRecordedBy" readonly/>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-outline" onclick="clearExpForm()">Clear</button>
+            <button class="btn btn-primary" onclick="submitExpense()">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              Save Expense
+            </button>
+          </div>
+        </div>
+
+        <div class="sec-head"><span class="sec-title">Recent Expenses</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Description</th><th>Category</th><th>Amount</th><th>Date</th><th>Approved By</th><th>Recorded By</th></tr></thead>
+            <tbody id="expHistoryBody">
+              <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-dim)">No expenses recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ WORKERS PAGE ══ -->
+      <div id="page-workers" class="page">
+        <div class="sec-head">
+          <span class="sec-title">Workers Payroll</span>
+        </div>
+        <div class="workers-grid" id="workersGrid">
+          <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim)">⏳ Loading workers from Google Sheets...</div>
+        </div>
+      </div>
+
+      <!-- ══ HISTORY PAGE ══ -->
+      <div id="page-history" class="page">
+        <div class="sec-head"><span class="sec-title">All Payment Records</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Class</th><th>Paid</th><th>Balance</th><th>Method</th><th>Date</th><th>Time</th><th>By</th></tr></thead>
+            <tbody id="allHistoryBody">
+              <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-dim)">No records yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+  <span id="toastMsg">Payment recorded!</span>
+</div>
+
+<script>
+// ── CONFIG ──
+const SHEET_ID = '1xyxccJv5_KHPRlU_5m34hBKJORR3YX9dzSCRkmOASUA';
+const STUDENTS_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Sheet1`;
+const WORKERS_URL  = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Workers`;
+
+// ── ACCOUNTS (Name → PIN) ──
+const ACCOUNTS = {
+  'sarah namukasa': '1234',
+  'john ssali':     '5678',
+  'accountant':     '0000',
+};
+
+const workerColors = ['#1b4f72','#117a65','#6e2f8a','#b7770d','#c0392b','#2e86c1'];
+
+let currentUser = '';
+let students = [];
+let workers = [];
+let todayPayments = [];
+let allPayments = [];
+let expenses = [];
+
+// ── LOGIN ──
+function doLogin() {
+  const name = document.getElementById('loginName').value.trim().toLowerCase();
+  const pin  = document.getElementById('loginPin').value.trim();
+  const err  = document.getElementById('loginErr');
+
+  if(ACCOUNTS[name] && ACCOUNTS[name] === pin) {
+    currentUser = document.getElementById('loginName').value.trim();
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appShell').classList.add('visible');
+    document.getElementById('sidebarName').textContent = currentUser;
+    document.getElementById('sidebarAv').textContent = currentUser.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    document.getElementById('payReceivedBy').value = currentUser;
+    document.getElementById('expRecordedBy').value = currentUser;
+    logStaffAction('Signed In');
+    loadStudents();
+    loadWorkers();
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+  } else {
+    err.classList.add('show');
+    setTimeout(()=>err.classList.remove('show'), 3000);
+  }
+}
+
+function doSignout() {
+  logStaffAction('Signed Out');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('appShell').classList.remove('visible');
+  document.getElementById('loginName').value = '';
+  document.getElementById('loginPin').value = '';
+}
+
+// ── DATETIME ──
+function updateDateTime() {
+  const now = new Date();
+  document.getElementById('datetimeDisplay').textContent =
+    now.toLocaleDateString('en-UG', {weekday:'short', day:'numeric', month:'short', year:'numeric'}) +
+    ' · ' + now.toLocaleTimeString('en-UG', {hour:'2-digit', minute:'2-digit'});
+  document.getElementById('payDate').value = now.toLocaleDateString('en-UG');
+  document.getElementById('payTime').value = now.toLocaleTimeString('en-UG', {hour:'2-digit', minute:'2-digit'});
+}
+
+// ── TERM SELECTOR ──
+let currentTerm = 2;
+function selectTerm(term, el) {
+  currentTerm = term;
+  document.querySelectorAll('.term-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  showToast(`✅ Switched to Term ${term}`);
+}
+
+// ── FETCH SHEETS ──
+async function fetchSheet(url) {
+  const res = await fetch(url);
+  const text = await res.text();
+  const json = JSON.parse(text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);/)[1]);
+  return json.table.rows.map(r => r.c.map(c => c ? (c.v !== null ? c.v : '') : ''));
+}
+
+async function loadStudents() {
+  try {
+    const rows = await fetchSheet(STUDENTS_URL);
+    students = rows.slice(1).filter(r=>r[1]).map(r=>({
+      id:      String(r[0]||''),
+      name:    r[1]||'',
+      class:   r[2]||'',
+      parent:  r[3]||'',
+      phone:   String(r[4]||''),
+      termFee: parseFloat(r[5])||0,
+      paid:    parseFloat(r[6])||0,
+      balance: parseFloat(r[13])||parseFloat(r[5]-r[6])||0,
+    }));
+    updateStats();
+  } catch(e) { console.log('Sheet load error:', e); }
+}
+
+async function loadWorkers() {
+  try {
+    const rows = await fetchSheet(WORKERS_URL);
+    workers = rows.slice(1).filter(r=>r[1]&&r[8]!=='Quit').map(r=>({
+      id:      String(r[0]||''),
+      name:    r[1]||'',
+      role:    r[2]||'',
+      phone:   String(r[3]||''),
+      contact: r[4]||'',
+      payType: r[5]||'Monthly',
+      payAmt:  parseFloat(r[6])||0,
+      status:  r[8]||'Active',
+    }));
+    renderWorkers();
+  } catch(e) {
+    document.getElementById('workersGrid').innerHTML =
+      `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim)">Add workers in Google Sheets → Workers tab first.</div>`;
+  }
+}
+
+// ── STUDENT NAME SEARCH ──
+function searchStudents(val) {
+  const dropdown = document.getElementById('studentDropdown');
+  if(!val.trim()) { dropdown.style.display='none'; return; }
+  const matches = students.filter(s=>s.name.toLowerCase().includes(val.toLowerCase()));
+  if(!matches.length) { dropdown.style.display='none'; return; }
+  dropdown.style.display = 'block';
+  dropdown.innerHTML = matches.map(s=>`
+    <div onclick="selectStudent('${s.id}')" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .15s;"
+      onmouseover="this.style.background='var(--primary-pale)'" onmouseout="this.style.background='#fff'">
+      <div style="font-weight:600;font-size:0.85rem">${s.name}</div>
+      <div style="font-size:0.72rem;color:var(--text-dim)">${s.id} · ${s.class} · Bal: UGX ${fmtNum(s.balance)}</div>
+    </div>`).join('');
+}
+
+function selectStudent(id) {
+  const s = students.find(x=>x.id===id);
+  if(!s) return;
+  document.getElementById('payStudentName').value = s.name;
+  document.getElementById('payStudentId').value = s.id;
+  document.getElementById('payClass').value = s.class;
+  document.getElementById('payCurrentBal').value = 'UGX ' + fmtNum(s.balance);
+  document.getElementById('studentDropdown').style.display = 'none';
+  document.getElementById('payAmount').focus();
+  calcNewBalance();
+}
+
+// close dropdown when clicking outside
+document.addEventListener('click', e=>{
+  if(!e.target.closest('#payStudentName') && !e.target.closest('#studentDropdown')) {
+    const d = document.getElementById('studentDropdown');
+    if(d) d.style.display='none';
+  }
+});
+
+function lookupStudent(id) {
+  selectStudent(id);
+}
+
+function calcNewBalance() {
+  const id = document.getElementById('payStudentId').value;
+  const s = students.find(x => x.id === id);
+  const amt = parseFloat(document.getElementById('payAmount').value)||0;
+  if(s && amt > 0) {
+    const newBal = Math.max(0, s.balance - amt);
+    document.getElementById('payNewBal').value = 'UGX ' + fmtNum(newBal);
+  }
+}
+
+// ── SUBMIT PAYMENT ──
+function submitPayment() {
+  const id   = document.getElementById('payStudentId').value.trim();
+  const name = document.getElementById('payStudentName').value.trim();
+  const cls  = document.getElementById('payClass').value;
+  const amt  = parseFloat(document.getElementById('payAmount').value)||0;
+  const meth = document.getElementById('payMethod').value;
+  const date = document.getElementById('payDate').value;
+  const time = document.getElementById('payTime').value;
+
+  if(!id || !name || amt <= 0) { showToast('⚠️ Please fill in all fields', false); return; }
+
+  const s = students.find(x => x.id.toLowerCase() === id.toLowerCase());
+  const newBal = s ? Math.max(0, s.balance - amt) : 0;
+
+  const record = { id, name, class: cls, paid: amt, balance: newBal, method: meth, date, time, by: currentUser };
+  todayPayments.unshift(record);
+  allPayments.unshift(record);
+
+  // Update local student balance
+  if(s) { s.paid += amt; s.balance = newBal; }
+
+  renderTodayPayments();
+  renderAllPayments();
+  updateStats();
+  clearPayForm();
+  showToast(`✅ Payment of UGX ${fmtNum(amt)} recorded for ${name}`);
+}
+
+// ── SUBMIT EXPENSE ──
+function submitExpense() {
+  const desc = document.getElementById('expDesc').value.trim();
+  const cat  = document.getElementById('expCat').value;
+  const amt  = parseFloat(document.getElementById('expAmount').value)||0;
+  const appr = document.getElementById('expApproved').value.trim();
+
+  if(!desc || amt <= 0) { showToast('⚠️ Fill in description and amount', false); return; }
+
+  const now = new Date();
+  const record = {
+    desc, cat, amt, date: now.toLocaleDateString('en-UG'),
+    approved: appr || '—', by: currentUser
+  };
+  expenses.unshift(record);
+  renderExpenses();
+  clearExpForm();
+  showToast(`✅ Expense of UGX ${fmtNum(amt)} recorded`);
+}
+
+// ── RENDER ──
+function renderTodayPayments() {
+  const tbody = document.getElementById('payHistoryBody');
+  if(!todayPayments.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-dim)">No payments recorded today yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = todayPayments.map(p=>`
+    <tr>
+      <td><b>${p.name}</b><br><span style="font-size:0.7rem;color:var(--text-dim)">${p.id}</span></td>
+      <td><span class="badge badge-blue">${p.class}</span></td>
+      <td style="font-weight:700;color:var(--green)">UGX ${fmtNum(p.paid)}</td>
+      <td style="font-weight:600;color:${p.balance>0?'var(--red)':'var(--green)'}">UGX ${fmtNum(p.balance)}</td>
+      <td>${p.method}</td>
+      <td>${p.time}</td>
+      <td>${p.by}</td>
+    </tr>`).join('');
+}
+
+function renderAllPayments() {
+  const tbody = document.getElementById('allHistoryBody');
+  if(!allPayments.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-dim)">No records yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = allPayments.map(p=>`
+    <tr>
+      <td><b>${p.name}</b></td>
+      <td><span class="badge badge-blue">${p.class}</span></td>
+      <td style="font-weight:700;color:var(--green)">UGX ${fmtNum(p.paid)}</td>
+      <td style="color:${p.balance>0?'var(--red)':'var(--green)'}">UGX ${fmtNum(p.balance)}</td>
+      <td>${p.method}</td>
+      <td>${p.date}</td>
+      <td>${p.time}</td>
+      <td>${p.by}</td>
+    </tr>`).join('');
+}
+
+function renderExpenses() {
+  const tbody = document.getElementById('expHistoryBody');
+  if(!expenses.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-dim)">No expenses recorded yet.</td></tr>`;
+    return;
+  }
+  const catClass = {Supplies:'badge-orange',Utilities:'badge-orange',Maintenance:'badge-red',Payroll:'badge-blue',Activities:'badge-green',Other:'badge-blue'};
+  tbody.innerHTML = expenses.map(e=>`
+    <tr>
+      <td>${e.desc}</td>
+      <td><span class="badge ${catClass[e.cat]||'badge-blue'}">${e.cat}</span></td>
+      <td style="font-weight:700;color:var(--red)">UGX ${fmtNum(e.amt)}</td>
+      <td>${e.date}</td>
+      <td>${e.approved}</td>
+      <td>${e.by}</td>
+    </tr>`).join('');
+}
+
+function renderWorkers() {
+  const grid = document.getElementById('workersGrid');
+  if(!workers.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim)">No active workers found. Add workers in Google Sheets → Workers tab.</div>`;
+    return;
+  }
+  grid.innerHTML = workers.map(w=>{
+    const color = workerColors[w.name.charCodeAt(0)%workerColors.length];
+    const initials = w.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+    return `
+    <div class="worker-card">
+      <div class="worker-top">
+        <div class="worker-av" style="background:${color}">${initials}</div>
+        <div>
+          <div class="worker-name">${w.name}</div>
+          <div class="worker-role">${w.role}</div>
+        </div>
+      </div>
+      <div class="worker-pay">UGX ${fmtNum(w.payAmt)}</div>
+      <div class="worker-freq">Per ${w.payType}</div>
+      <button class="pay-worker-btn" onclick="payWorker('${w.name}','${w.role}',${w.payAmt},'${w.payType}')">
+        Pay Now
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function payWorker(name, role, amount, freq) {
+  if(!confirm(`Pay UGX ${fmtNum(amount)} to ${name} (${role})?`)) return;
+  const now = new Date();
+  const exp = {
+    desc: `${role} salary – ${name}`,
+    cat: 'Payroll',
+    amt: amount,
+    date: now.toLocaleDateString('en-UG'),
+    approved: 'Auto-Payroll',
+    by: currentUser
+  };
+  expenses.unshift(exp);
+  renderExpenses();
+  showToast(`✅ UGX ${fmtNum(amount)} paid to ${name}`);
+}
+
+// ── STATS ──
+function updateStats() {
+  const todayTotal = todayPayments.reduce((s,p)=>s+p.paid, 0);
+  const pending = students.filter(s=>s.balance>0).length;
+  document.getElementById('statTotalPaid').textContent = 'UGX ' + fmtNum(todayTotal);
+  document.getElementById('statPayCount').textContent = todayPayments.length;
+  document.getElementById('statPending').textContent = pending;
+}
+
+// ── HELPERS ──
+function fmtNum(n) { return Number(n).toLocaleString(); }
+
+function showToast(msg, success=true) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.style.background = success ? 'var(--green)' : 'var(--orange)';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3500);
+}
+
+function clearPayForm() {
+  document.getElementById('payStudentName').value = '';
+  document.getElementById('payStudentId').value = '';
+  document.getElementById('payClass').value = '';
+  document.getElementById('payCurrentBal').value = '';
+  document.getElementById('payAmount').value = '';
+  document.getElementById('payNewBal').value = '';
+  document.getElementById('studentDropdown').style.display = 'none';
+}
+
+function clearExpForm() {
+  document.getElementById('expDesc').value = '';
+  document.getElementById('expAmount').value = '';
+  document.getElementById('expApproved').value = '';
+}
+
+function logStaffAction(action) {
+  console.log(`[StaffLog] ${currentUser} – ${action} – ${new Date().toLocaleString()}`);
+  // In full version this writes to StaffLog sheet via Apps Script
+}
+
+// ── NAVIGATION ──
+function showPage(page, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(el) el.classList.add('active');
+  const titles = {payments:'Fee Payments', expenses:'Expenses', workers:'Workers Payroll', history:'Payment History'};
+  document.getElementById('topbarTitle').textContent = titles[page]||page;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduCore – Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #f0f4f8;
+  --card: #ffffff;
+  --primary: #1b4332;
+  --primary-light: #2d6a4f;
+  --primary-pale: #d8f3dc;
+  --accent: #f0a500;
+  --green: #1a7a4a;
+  --green-pale: #d4efdf;
+  --red: #b03a2e;
+  --red-pale: #fadbd8;
+  --orange: #d35400;
+  --orange-pale: #fdebd0;
+  --blue: #1b4f72;
+  --blue-pale: #d6eaf8;
+  --text: #1a202c;
+  --text-dim: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 2px 16px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  --sidebar-w: 220px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:14px; }
+
+/* ── LOGIN ── */
+#loginScreen {
+  position:fixed; inset:0;
+  background:linear-gradient(145deg,#0a1f13 0%,#1b4332 60%,#0a1f13 100%);
+  display:flex; align-items:center; justify-content:center;
+  z-index:9999; flex-direction:column; gap:16px;
+}
+#loginScreen.hidden { display:none; }
+.login-card {
+  background:#fff; border-radius:24px; padding:42px 38px;
+  width:360px; max-width:94vw;
+  box-shadow:0 32px 80px rgba(0,0,0,0.35);
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn { from{opacity:0;transform:scale(.9) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
+.login-brand { text-align:center; margin-bottom:30px; }
+.login-icon {
+  width:64px; height:64px; background:var(--primary-pale);
+  border-radius:20px; display:flex; align-items:center; justify-content:center;
+  margin:0 auto 14px;
+}
+.login-icon svg { width:32px; height:32px; fill:var(--primary); }
+.login-brand h1 { font-family:'Fraunces',serif; font-size:1.5rem; color:var(--primary); }
+.login-brand p { font-size:0.75rem; color:var(--text-dim); margin-top:3px; }
+.login-role-badge {
+  display:inline-block; background:var(--primary-pale); color:var(--primary);
+  font-size:0.7rem; font-weight:700; padding:4px 12px; border-radius:20px;
+  margin-top:8px; letter-spacing:0.05em; text-transform:uppercase;
+}
+.login-field { margin-bottom:16px; }
+.login-field label { display:block; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-dim); margin-bottom:6px; }
+.login-field input {
+  width:100%; background:var(--bg); border:1.5px solid var(--border);
+  border-radius:11px; padding:12px 14px;
+  font-family:'DM Sans',sans-serif; font-size:0.9rem; color:var(--text);
+  outline:none; transition:border-color .2s;
+}
+.login-field input:focus { border-color:var(--primary-light); }
+.login-err {
+  background:var(--red-pale); color:var(--red); border-radius:9px;
+  padding:9px 14px; font-size:0.78rem; font-weight:600;
+  margin-bottom:14px; display:none;
+}
+.login-err.show { display:block; animation:shake .3s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.btn-login {
+  width:100%; background:var(--primary); color:#fff; border:none;
+  border-radius:11px; padding:14px;
+  font-family:'DM Sans',sans-serif; font-size:0.92rem; font-weight:700;
+  cursor:pointer; transition:background .2s, transform .15s;
+}
+.btn-login:hover { background:var(--primary-light); transform:translateY(-1px); }
+.login-footer { font-size:0.68rem; color:rgba(255,255,255,0.4); text-align:center; }
+.login-footer strong { color:rgba(255,255,255,0.7); }
+
+/* ── APP ── */
+#appShell { display:none; }
+#appShell.visible { display:flex; min-height:100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width:var(--sidebar-w); background:var(--primary);
+  position:fixed; top:0; left:0; bottom:0;
+  display:flex; flex-direction:column; z-index:100;
+}
+.sidebar-brand { padding:22px 18px 18px; border-bottom:1px solid rgba(255,255,255,0.1); }
+.sidebar-brand .edu { font-family:'Fraunces',serif; font-size:1.3rem; color:#fff; letter-spacing:-0.02em; }
+.sidebar-brand .edu span { color:var(--accent); }
+.sidebar-brand p { font-size:0.65rem; color:rgba(255,255,255,0.4); margin-top:2px; letter-spacing:0.06em; text-transform:uppercase; }
+.sidebar-user {
+  padding:14px 18px; border-bottom:1px solid rgba(255,255,255,0.08);
+  display:flex; align-items:center; gap:10px;
+}
+.user-av {
+  width:36px; height:36px; border-radius:50%;
+  background:var(--accent); display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:0.82rem; color:#fff; flex-shrink:0;
+}
+.user-name { font-size:0.82rem; font-weight:600; color:#fff; }
+.user-role { font-size:0.65rem; color:rgba(255,255,255,0.45); }
+.online-dot { width:7px; height:7px; border-radius:50%; background:#3bff8f; box-shadow:0 0 6px #3bff8f; margin-left:auto; flex-shrink:0; }
+.sidebar-nav { flex:1; padding:14px 0; overflow-y:auto; }
+.nav-label { font-size:0.6rem; color:rgba(255,255,255,0.28); letter-spacing:0.1em; text-transform:uppercase; padding:10px 18px 5px; }
+.nav-item {
+  display:flex; align-items:center; gap:11px; padding:11px 18px;
+  cursor:pointer; color:rgba(255,255,255,0.55); font-size:0.83rem; font-weight:500;
+  border-left:3px solid transparent; transition:all .2s;
+}
+.nav-item:hover { background:rgba(255,255,255,0.07); color:#fff; }
+.nav-item.active { background:rgba(255,255,255,0.1); color:#fff; border-left-color:var(--accent); }
+.nav-item svg { width:17px; height:17px; flex-shrink:0; }
+.sidebar-footer { padding:14px 18px; border-top:1px solid rgba(255,255,255,0.08); }
+.btn-signout {
+  width:100%; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12);
+  border-radius:9px; padding:9px; color:rgba(255,255,255,0.6);
+  font-family:'DM Sans',sans-serif; font-size:0.78rem; font-weight:600;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; transition:all .2s;
+}
+.btn-signout:hover { background:var(--red-pale); color:var(--red); border-color:transparent; }
+.btn-signout svg { width:14px; height:14px; }
+
+/* ── MAIN ── */
+.main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; }
+.topbar {
+  background:var(--card); border-bottom:1px solid var(--border);
+  padding:0 26px; height:58px; display:flex; align-items:center;
+  justify-content:space-between; position:sticky; top:0; z-index:50; box-shadow:var(--shadow);
+}
+.topbar-title { font-family:'Fraunces',serif; font-size:1.1rem; color:var(--primary); }
+.topbar-right { display:flex; align-items:center; gap:12px; }
+.datetime { font-size:0.75rem; color:var(--text-dim); font-weight:500; }
+
+/* ── SEARCH BAR ── */
+.search-wrap {
+  position:relative; display:flex; align-items:center;
+  background:var(--bg); border:1.5px solid var(--border);
+  border-radius:11px; padding:8px 14px; gap:8px; width:260px;
+  transition:border-color .2s;
+}
+.search-wrap:focus-within { border-color:var(--primary-light); background:#fff; }
+.search-wrap svg { width:16px; height:16px; fill:var(--text-dim); flex-shrink:0; }
+.search-wrap input { border:none; background:none; font-family:'DM Sans',sans-serif; font-size:0.85rem; color:var(--text); outline:none; width:100%; }
+.search-wrap input::placeholder { color:var(--text-dim); }
+.search-dropdown {
+  position:absolute; top:calc(100% + 6px); left:0; right:0;
+  background:#fff; border:1.5px solid var(--primary-light);
+  border-radius:12px; box-shadow:var(--shadow-lg); z-index:200;
+  display:none; max-height:280px; overflow-y:auto;
+}
+.search-dropdown.show { display:block; animation:fadeUp .2s ease; }
+
+/* ── CONTENT ── */
+.content { padding:24px; flex:1; }
+.page { display:none; }
+.page.active { display:block; animation:fadeUp .3s ease both; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── STAT ROW ── */
+.stat-row { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; }
+.stat-card {
+  background:var(--card); border-radius:16px; padding:18px 20px;
+  border:1px solid var(--border); box-shadow:var(--shadow);
+  display:flex; flex-direction:column; gap:10px;
+  transition:transform .2s, box-shadow .2s;
+}
+.stat-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+.stat-top { display:flex; align-items:center; justify-content:space-between; }
+.stat-ic { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; }
+.stat-ic svg { width:19px; height:19px; }
+.stat-ic.green { background:var(--green-pale); } .stat-ic.green svg { fill:var(--green); }
+.stat-ic.blue  { background:var(--blue-pale); }  .stat-ic.blue svg  { fill:var(--blue); }
+.stat-ic.orange{ background:var(--orange-pale);} .stat-ic.orange svg{ fill:var(--orange); }
+.stat-val { font-family:'Fraunces',serif; font-size:1.6rem; color:var(--text); }
+.stat-lbl { font-size:0.73rem; color:var(--text-dim); font-weight:500; }
+
+/* ── SECTION ── */
+.sec-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.sec-title { font-family:'Fraunces',serif; font-size:1rem; color:var(--primary); }
+
+/* ── BUTTONS ── */
+.btn {
+  display:inline-flex; align-items:center; gap:7px; padding:9px 18px;
+  border-radius:10px; font-family:'DM Sans',sans-serif; font-size:0.8rem;
+  font-weight:600; cursor:pointer; border:none; transition:all .2s;
+}
+.btn svg { width:14px; height:14px; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-light); }
+.btn-primary svg { fill:#fff; }
+.btn-outline { background:transparent; color:var(--primary); border:1.5px solid var(--border); }
+.btn-outline:hover { border-color:var(--primary); background:var(--primary-pale); }
+.btn-green { background:var(--green); color:#fff; }
+.btn-green:hover { background:#1a6b3f; }
+.btn-green svg { fill:#fff; }
+
+/* ── TABLE ── */
+.table-wrap { background:var(--card); border-radius:16px; border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+table { width:100%; border-collapse:collapse; }
+thead tr { background:var(--bg); }
+th { padding:11px 14px; text-align:left; font-size:0.68rem; font-weight:700; color:var(--text-dim); letter-spacing:0.06em; text-transform:uppercase; border-bottom:1px solid var(--border); }
+td { padding:12px 14px; font-size:0.82rem; border-bottom:1px solid var(--border); color:var(--text); }
+tr:last-child td { border-bottom:none; }
+tbody tr { transition:background .15s; cursor:pointer; }
+tbody tr:hover { background:#f8fafc; }
+
+.badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:0.68rem; font-weight:700; }
+.badge-green { background:var(--green-pale); color:var(--green); }
+.badge-red   { background:var(--red-pale);   color:var(--red); }
+.badge-orange{ background:var(--orange-pale);color:var(--orange); }
+.badge-blue  { background:var(--blue-pale);  color:var(--blue); }
+.badge-primary{background:var(--primary-pale);color:var(--primary); }
+
+/* ── STUDENT CELL ── */
+.stu-cell { display:flex; align-items:center; gap:10px; }
+.stu-av { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.72rem; color:#fff; flex-shrink:0; }
+
+/* ── PROFILE MODAL ── */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.5);
+  z-index:500; display:none; align-items:center; justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:#fff; border-radius:22px; width:500px; max-width:95vw;
+  max-height:90vh; overflow-y:auto;
+  box-shadow:0 24px 60px rgba(0,0,0,0.25);
+  animation:popIn .3s ease;
+}
+.modal-head {
+  background:var(--primary); border-radius:22px 22px 0 0;
+  padding:22px 24px; display:flex; align-items:center; justify-content:space-between;
+}
+.modal-head h3 { font-family:'Fraunces',serif; color:#fff; font-size:1rem; }
+.modal-close {
+  width:30px; height:30px; border-radius:50%;
+  background:rgba(255,255,255,0.15); border:none; color:#fff;
+  font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;
+}
+.modal-body { padding:24px; }
+.profile-hero {
+  display:flex; align-items:center; gap:16px;
+  margin-bottom:22px; padding-bottom:20px; border-bottom:1px solid var(--border);
+}
+.profile-av { width:68px; height:68px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.4rem; color:#fff; flex-shrink:0; }
+.profile-name { font-family:'Fraunces',serif; font-size:1.15rem; }
+.profile-sub { font-size:0.78rem; color:var(--text-dim); margin-top:4px; }
+.profile-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:20px; }
+.profile-field label { display:block; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-dim); margin-bottom:3px; }
+.profile-field p { font-size:0.85rem; font-weight:600; color:var(--text); }
+.grades-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:8px; }
+.grade-box { background:var(--bg); border-radius:12px; padding:12px; text-align:center; }
+.grade-box .subj { font-size:0.7rem; color:var(--text-dim); font-weight:600; text-transform:uppercase; letter-spacing:0.05em; }
+.grade-box .score { font-family:'Fraunces',serif; font-size:1.4rem; color:var(--primary); margin:4px 0; }
+.grade-box .grade-pill { display:inline-block; padding:2px 10px; border-radius:20px; font-size:0.72rem; font-weight:700; }
+.gA { background:var(--green-pale); color:var(--green); }
+.gB { background:var(--blue-pale);  color:var(--blue); }
+.gC { background:var(--orange-pale);color:var(--orange); }
+.gD { background:var(--red-pale);   color:var(--red); }
+.modal-actions { display:flex; gap:10px; margin-top:22px; }
+
+/* ── ADD STUDENT FORM ── */
+.form-card { background:var(--card); border-radius:18px; padding:24px; border:1px solid var(--border); box-shadow:var(--shadow); margin-bottom:24px; }
+.form-card-title { font-family:'Fraunces',serif; font-size:0.95rem; color:var(--primary); margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; }
+.form-card-title svg { width:18px; height:18px; fill:var(--primary); }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-group { display:flex; flex-direction:column; gap:5px; }
+.form-group.full { grid-column:1/-1; }
+.form-group label { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-dim); }
+.form-group input, .form-group select {
+  background:var(--bg); border:1.5px solid var(--border); border-radius:10px;
+  padding:10px 13px; font-family:'DM Sans',sans-serif; font-size:0.85rem;
+  color:var(--text); outline:none; transition:border-color .2s;
+}
+.form-group input:focus, .form-group select:focus { border-color:var(--primary-light); background:#fff; }
+.form-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:18px; }
+
+/* ── PIN REVEAL ── */
+.pin-field { display:flex; align-items:center; gap:8px; }
+.pin-val { font-family:'Fraunces',serif; font-size:1.1rem; color:var(--primary); letter-spacing:0.1em; }
+.pin-toggle { background:none; border:none; cursor:pointer; color:var(--text-dim); font-size:0.75rem; font-weight:600; text-decoration:underline; }
+
+/* ── TOAST ── */
+.toast {
+  position:fixed; bottom:28px; right:28px;
+  background:var(--green); color:#fff; border-radius:14px;
+  padding:14px 22px; font-weight:600; font-size:0.85rem;
+  box-shadow:0 8px 24px rgba(26,122,74,0.4);
+  display:none; align-items:center; gap:10px; z-index:9000;
+}
+.toast.show { display:flex; animation:slideInRight .3s ease; }
+@keyframes slideInRight { from{transform:translateX(60px);opacity:0} to{transform:translateX(0);opacity:1} }
+.toast svg { width:18px; height:18px; fill:#fff; }
+
+.term-btn {
+  background:transparent; border:none; border-radius:8px;
+  padding:6px 12px; font-family:'DM Sans',sans-serif;
+  font-size:0.75rem; font-weight:600; cursor:pointer;
+  color:var(--text-dim); transition:all .2s;
+}
+.term-btn.active { background:var(--primary); color:#fff; }
+.term-btn:hover:not(.active) { background:var(--primary-pale); color:var(--primary); }
+
+/* ── WORKERS ── */
+.workers-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; margin-bottom:24px; }
+.worker-card {
+  background:var(--card); border-radius:16px; padding:18px;
+  border:1px solid var(--border); box-shadow:var(--shadow);
+  transition:transform .2s, box-shadow .2s;
+}
+.worker-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+.worker-top { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.worker-av { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.88rem; color:#fff; flex-shrink:0; }
+.worker-name { font-weight:700; font-size:0.88rem; }
+.worker-role { font-size:0.72rem; color:var(--text-dim); }
+.worker-pay { font-family:'Fraunces',serif; font-size:1.1rem; color:var(--green); margin-bottom:2px; }
+.worker-freq { font-size:0.7rem; color:var(--text-dim); margin-bottom:12px; }
+.worker-actions { display:flex; gap:8px; }
+.worker-btn {
+  flex:1; border:none; border-radius:9px; padding:7px;
+  font-family:'DM Sans',sans-serif; font-size:0.72rem; font-weight:700;
+  cursor:pointer; transition:all .2s;
+}
+.worker-btn.quit { background:var(--red-pale); color:var(--red); }
+.worker-btn.quit:hover { background:var(--red); color:#fff; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px) {
+  .sidebar { width:56px; }
+  .sidebar-brand p,.nav-item span,.nav-label,.user-name,.user-role { display:none; }
+  .main { margin-left:56px; }
+  .stat-row { grid-template-columns:1fr 1fr; }
+  .form-grid { grid-template-columns:1fr; }
+  .search-wrap { width:180px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+      </div>
+      <h1>EduCore</h1>
+      <p>Greenhill Academy · School Management</p>
+      <span class="login-role-badge">Admin Portal</span>
+    </div>
+    <div class="login-field">
+      <label>Your Name</label>
+      <input type="text" id="loginName" placeholder="e.g. Grace Nakato"/>
+    </div>
+    <div class="login-field">
+      <label>PIN</label>
+      <input type="password" id="loginPin" placeholder="Enter your PIN" maxlength="6" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div class="login-err" id="loginErr">❌ Incorrect name or PIN. Try again.</div>
+    <button class="btn-login" onclick="doLogin()">Sign In</button>
+  </div>
+  <div class="login-footer">Powered by <strong>Nexlora Digital Systems</strong></div>
+</div>
+
+<!-- APP -->
+<div id="appShell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="edu">Edu<span>Core</span></div>
+      <p>Admin Portal</p>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-av" id="sidebarAv">AD</div>
+      <div>
+        <div class="user-name" id="sidebarName">Admin</div>
+        <div class="user-role">School Admin</div>
+      </div>
+      <div class="online-dot"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Students</div>
+      <div class="nav-item active" onclick="showPage('students',this)">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        <span>All Students</span>
+      </div>
+      <div class="nav-item" onclick="showPage('add',this)">
+        <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <span>Add Student</span>
+      </div>
+      <div class="nav-label">Tools</div>
+      <div class="nav-item" onclick="showPage('search',this)">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <span>Search Student</span>
+      </div>
+      <div class="nav-item" onclick="showPage('balances',this)">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+        <span>Fee Balances</span>
+      </div>
+      <div class="nav-label">Workers</div>
+      <div class="nav-item" onclick="showPage('workers',this)">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        <span>All Workers</span>
+      </div>
+      <div class="nav-item" onclick="showPage('addworker',this)">
+        <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <span>Add Worker</span>
+      </div>
+      <div class="nav-label">Communications</div>
+      <div class="nav-item" onclick="showPage('comms',this)">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+        <span>Send Messages</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-signout" onclick="doSignout()">
+        <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="topbarTitle">All Students</span>
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input type="text" placeholder="Quick search..." oninput="quickSearch(this.value)"/>
+          <div class="search-dropdown" id="quickDropdown"></div>
+        </div>
+        <span class="datetime" id="datetimeDisplay"></span>
+        <div style="display:flex;gap:6px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:4px;">
+          <button class="term-btn active" onclick="selectTerm(1,this)">Term 1</button>
+          <button class="term-btn" onclick="selectTerm(2,this)">Term 2</button>
+          <button class="term-btn" onclick="selectTerm(3,this)">Term 3</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- STATS (shown on all pages) -->
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-ic blue"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div></div>
+          <div class="stat-val" id="statTotal">—</div>
+          <div class="stat-lbl">Total Students</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-ic green"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div></div>
+          <div class="stat-val" id="statPaid">—</div>
+          <div class="stat-lbl">Fully Paid</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-ic orange"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div></div>
+          <div class="stat-val" id="statOwing">—</div>
+          <div class="stat-lbl">Owing Balance</div>
+        </div>
+      </div>
+
+      <!-- ══ ALL STUDENTS ══ -->
+      <div id="page-students" class="page active">
+        <div class="sec-head">
+          <span class="sec-title">All Students</span>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-outline" onclick="exportCSV()">
+              <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+              Export CSV
+            </button>
+            <button class="btn btn-primary" onclick="showPage('add',document.querySelector('.nav-item:nth-child(4)'))">
+              <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              Add Student
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Class</th><th>Parent</th><th>Phone</th><th>Fee Balance</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="studentsBody"><tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-dim)">⏳ Loading from Google Sheets...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ ADD STUDENT ══ -->
+      <div id="page-add" class="page">
+        <div class="form-card">
+          <div class="form-card-title">
+            <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            Add New Student
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>Student ID</label><input type="text" id="newId" placeholder="e.g. GH-007"/></div>
+            <div class="form-group"><label>Full Name</label><input type="text" id="newName" placeholder="e.g. John Mukasa"/></div>
+            <div class="form-group"><label>Class</label>
+              <select id="newClass">
+                <option>P.1A</option><option>P.1B</option><option>P.2A</option><option>P.2B</option>
+                <option>P.3A</option><option>P.3B</option><option>P.4A</option><option>P.4B</option>
+                <option>P.5A</option><option>P.5B</option><option>P.6A</option><option>P.6B</option>
+                <option>P.7A</option><option>P.7B</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Parent/Guardian Name</label><input type="text" id="newParent" placeholder="e.g. Mary Mukasa"/></div>
+            <div class="form-group"><label>Parent Phone</label><input type="text" id="newPhone" placeholder="e.g. 0772 100 001"/></div>
+            <div class="form-group"><label>Contact Type</label>
+              <select id="newContact"><option value="WhatsApp">WhatsApp</option><option value="SMS">SMS Only</option></select>
+            </div>
+            <div class="form-group"><label>Term Fee (UGX)</label><input type="number" id="newFee" placeholder="e.g. 500000"/></div>
+            <div class="form-group"><label>Amount Paid (UGX)</label><input type="number" id="newPaid" placeholder="0"/></div>
+            <div class="form-group"><label>Current Term</label>
+              <select id="newTerm">
+                <option value="1">Term 1</option>
+                <option value="2" selected>Term 2</option>
+                <option value="3">Term 3</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Parent PIN</label><input type="text" id="newPin" placeholder="e.g. 4821" maxlength="6"/></div>
+            <div class="form-group"><label>English Score</label><input type="number" id="newEng" placeholder="0-100"/></div>
+            <div class="form-group"><label>Math Score</label><input type="number" id="newMath" placeholder="0-100"/></div>
+            <div class="form-group"><label>Science Score</label><input type="number" id="newSci" placeholder="0-100"/></div>
+            <div class="form-group"><label>SST Score</label><input type="number" id="newSST" placeholder="0-100"/></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-outline" onclick="clearAddForm()">Clear</button>
+            <button class="btn btn-primary" onclick="addStudent()">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              Save Student
+            </button>
+          </div>
+        </div>
+        <div style="background:var(--primary-pale);border-radius:14px;padding:16px 20px;font-size:0.8rem;color:var(--primary);">
+          <strong>📋 Note:</strong> After saving here, also add the student's data to Google Sheets (Sheet1 - Students tab) to make it permanent and visible across all dashboards.
+        </div>
+      </div>
+
+      <!-- ══ SEARCH ══ -->
+      <div id="page-search" class="page">
+        <div class="form-card" style="margin-bottom:20px">
+          <div class="form-card-title">
+            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            Search Student
+          </div>
+          <input type="text" id="searchInput" placeholder="Type name, ID or class..." oninput="filterStudents(this.value)"
+            style="width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:0.9rem;color:var(--text);outline:none;"/>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Class</th><th>Parent</th><th>Phone</th><th>Balance</th><th>PIN</th><th>Action</th></tr></thead>
+            <tbody id="searchBody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-dim)">Start typing to search...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ FEE BALANCES ══ -->
+      <div id="page-balances" class="page">
+        <div class="sec-head">
+          <span class="sec-title">Students With Outstanding Balance</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Class</th><th>Parent</th><th>Phone</th><th>Term Fee</th><th>Paid</th><th>Balance</th><th>Action</th></tr></thead>
+            <tbody id="balancesBody"><tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-dim)">⏳ Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ ALL WORKERS ══ -->
+      <div id="page-workers" class="page">
+        <div class="sec-head">
+          <span class="sec-title">All Workers</span>
+          <button class="btn btn-primary" onclick="showPage('addworker',document.querySelectorAll('.nav-item')[6])">
+            <svg viewBox="0 0 24 24" style="fill:#fff"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            Add Worker
+          </button>
+        </div>
+        <div class="workers-grid" id="workersGrid">
+          <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim)">No workers added yet.</div>
+        </div>
+        <div class="sec-head" style="margin-top:8px">
+          <span class="sec-title">Quit / Inactive Workers</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Role</th><th>Pay</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="quitWorkersBody">
+              <tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-dim)">No inactive workers.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ ADD WORKER ══ -->
+      <div id="page-addworker" class="page">
+        <div class="form-card">
+          <div class="form-card-title">
+            <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            Register New Worker
+          </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Staff Category</label>
+              <div style="display:flex;gap:10px;margin-top:4px">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 16px;flex:1;transition:all .2s" id="teachingLabel">
+                  <input type="radio" name="staffCat" value="Teaching Staff" id="catTeaching" onchange="filterRolesByCategory('Teaching Staff')" style="accent-color:var(--primary)"/>
+                  <div>
+                    <div style="font-weight:700;font-size:0.82rem">Teaching Staff</div>
+                    <div style="font-size:0.68rem;color:var(--text-dim)">Teachers & management</div>
+                  </div>
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 16px;flex:1;transition:all .2s" id="supportLabel">
+                  <input type="radio" name="staffCat" value="Support Staff" id="catSupport" onchange="filterRolesByCategory('Support Staff')" style="accent-color:var(--primary)"/>
+                  <div>
+                    <div style="font-weight:700;font-size:0.82rem">Support Staff</div>
+                    <div style="font-size:0.68rem;color:var(--text-dim)">Cook, askari, nurse etc</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <div class="form-group"><label>Full Name</label><input type="text" id="wName" placeholder="e.g. Peter Ouma"/></div>
+            <div class="form-group"><label>Role</label>
+              <select id="wRole">
+                <option value="">-- Select category first --</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Phone</label><input type="text" id="wPhone" placeholder="e.g. 0772 100 001"/></div>
+            <div class="form-group"><label>Contact Type</label>
+              <select id="wContact"><option value="WhatsApp">WhatsApp</option><option value="SMS">SMS Only</option></select>
+            </div>
+            <div class="form-group"><label>Pay Frequency</label>
+              <select id="wPayType"><option value="Monthly">Monthly</option><option value="Weekly">Weekly</option><option value="Daily">Daily</option></select>
+            </div>
+            <div class="form-group"><label>Pay Amount (UGX)</label><input type="number" id="wPayAmt" placeholder="e.g. 500000"/></div>
+            <div class="form-group"><label>Start Date</label><input type="date" id="wStartDate"/></div>
+            <div class="form-group"><label>Worker ID</label><input type="text" id="wId" placeholder="Auto-generated if empty"/></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-outline" onclick="clearWorkerForm()">Clear</button>
+            <button class="btn btn-primary" onclick="addWorker()">
+              <svg viewBox="0 0 24 24" style="fill:#fff"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              Register Worker
+            </button>
+          </div>
+        </div>
+        <div style="background:var(--primary-pale);border-radius:14px;padding:16px 20px;font-size:0.8rem;color:var(--primary);">
+          <strong>📋 Note:</strong> Also add this worker to Google Sheets → Workers tab to make it permanent and visible in the Accountant payroll.
+        </div>
+      </div>
+
+      <!-- ══ COMMUNICATIONS PAGE ══ -->
+      <div id="page-comms" class="page">
+
+        <!-- Quick Action Buttons -->
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:24px">
+          <div class="form-card" style="margin-bottom:0;cursor:pointer;transition:transform .2s" onclick="sendBalanceReminders()" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:44px;height:44px;background:var(--red-pale);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:var(--red)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:0.85rem">Balance Reminders</div>
+                <div style="font-size:0.72rem;color:var(--text-dim)">Send to all owing parents</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-card" style="margin-bottom:0;cursor:pointer;transition:transform .2s" onclick="sendThankYou()" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:44px;height:44px;background:var(--green-pale);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:var(--green)"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:0.85rem">Thank You Messages</div>
+                <div style="font-size:0.72rem;color:var(--text-dim)">Send to fully paid parents</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-card" style="margin-bottom:0;cursor:pointer;transition:transform .2s" onclick="sendEndOfTerm()" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:44px;height:44px;background:var(--blue-pale);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:var(--blue)"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/></svg>
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:0.85rem">End of Term Message</div>
+                <div style="font-size:0.72rem;color:var(--text-dim)">With requirements list</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-card" style="margin-bottom:0;cursor:pointer;transition:transform .2s" onclick="document.getElementById('customMsgSection').scrollIntoView({behavior:'smooth'})" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:44px;height:44px;background:var(--orange-pale);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:var(--orange)"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:0.85rem">Custom Broadcast</div>
+                <div style="font-size:0.72rem;color:var(--text-dim)">Type your own message</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Message Form -->
+        <div class="form-card" id="customMsgSection">
+          <div class="form-card-title">
+            <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+            Custom Broadcast Message
+          </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Send To</label>
+              <select id="msgRecipients">
+                <option value="all">All Parents</option>
+                <option value="owing">Owing Parents Only</option>
+                <option value="paid">Fully Paid Parents Only</option>
+                <option value="partial">Partial Payment Parents</option>
+                <option value="class">Specific Class</option>
+              </select>
+            </div>
+            <div class="form-group full" id="classSelectWrap" style="display:none">
+              <label>Select Class</label>
+              <select id="msgClass">
+                <option>P.1A</option><option>P.1B</option><option>P.2A</option><option>P.2B</option>
+                <option>P.3A</option><option>P.3B</option><option>P.4A</option><option>P.4B</option>
+                <option>P.5A</option><option>P.5B</option><option>P.6A</option><option>P.6B</option>
+                <option>P.7A</option><option>P.7B</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Message</label>
+              <textarea id="msgText" placeholder="Type your message here..." rows="5"
+                style="background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'DM Sans',sans-serif;font-size:0.85rem;color:var(--text);outline:none;resize:vertical;width:100%;transition:border-color .2s"
+                onfocus="this.style.borderColor='var(--primary-light)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+            </div>
+            <div class="form-group">
+              <label>School Website Link</label>
+              <input type="text" id="msgWebsite" value="www.greenhillacademy.com" placeholder="www.yourschool.com"/>
+            </div>
+            <div class="form-group">
+              <label>Preview Recipients</label>
+              <input type="text" id="msgPreviewCount" readonly style="background:var(--primary-pale);color:var(--primary);font-weight:600"/>
+            </div>
+          </div>
+          <div style="background:var(--primary-pale);border-radius:12px;padding:14px;margin-top:16px;font-size:0.78rem;color:var(--primary)">
+            <strong>📱 How it works:</strong> Parents with WhatsApp will receive a WhatsApp message. Parents with SMS only will receive an SMS. Messages are personalized with each parent's name and child's name automatically.
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-outline" onclick="previewMessage()">👁 Preview</button>
+            <button class="btn btn-primary" onclick="sendCustomMessage()">
+              <svg viewBox="0 0 24 24" style="fill:#fff"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+              Send Message
+            </button>
+          </div>
+        </div>
+
+        <!-- Message Preview -->
+        <div class="form-card" id="msgPreviewCard" style="display:none">
+          <div class="form-card-title">
+            <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            Message Preview
+          </div>
+          <div id="msgPreviewContent" style="background:var(--bg);border-radius:12px;padding:16px;font-size:0.85rem;line-height:1.7;white-space:pre-wrap;color:var(--text)"></div>
+        </div>
+
+        <!-- Sent Log -->
+        <div class="sec-head" style="margin-top:8px">
+          <span class="sec-title">Messages Sent This Session</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Recipients</th><th>Message</th><th>Time</th><th>Status</th></tr></thead>
+            <tbody id="msgLogBody">
+              <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-dim)">No messages sent yet this session.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Student Profile</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="profileBody"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+// ── CONFIG ──
+const SHEET_ID = '1xyxccJv5_KHPRlU_5m34hBKJORR3YX9dzSCRkmOASUA';
+const STUDENTS_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Sheet1`;
+
+const ACCOUNTS = {
+  'grace nakato': '1111',
+  'admin':        '0000',
+};
+
+const avatarColors = ['#1b4f72','#117a65','#6e2f8a','#b7770d','#c0392b','#2e86c1','#1e8449'];
+let currentUser = '';
+let students = [];
+let localStudents = []; // students added this session
+
+// ── LOGIN ──
+function doLogin() {
+  const name = document.getElementById('loginName').value.trim().toLowerCase();
+  const pin  = document.getElementById('loginPin').value.trim();
+  const err  = document.getElementById('loginErr');
+  if(ACCOUNTS[name] && ACCOUNTS[name] === pin) {
+    currentUser = document.getElementById('loginName').value.trim();
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appShell').classList.add('visible');
+    document.getElementById('sidebarName').textContent = currentUser;
+    document.getElementById('sidebarAv').textContent = currentUser.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    loadStudents();
+  } else {
+    err.classList.add('show');
+    setTimeout(()=>err.classList.remove('show'), 3000);
+  }
+}
+
+function doSignout() {
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('appShell').classList.remove('visible');
+  document.getElementById('loginName').value = '';
+  document.getElementById('loginPin').value = '';
+}
+
+// ── DATETIME ──
+function updateDateTime() {
+  const now = new Date();
+  document.getElementById('datetimeDisplay').textContent =
+    now.toLocaleDateString('en-UG',{weekday:'short',day:'numeric',month:'short'}) +
+    ' · ' + now.toLocaleTimeString('en-UG',{hour:'2-digit',minute:'2-digit'});
+}
+
+// ── FETCH SHEET ──
+async function fetchSheet(url) {
+  const res = await fetch(url);
+  const text = await res.text();
+  const json = JSON.parse(text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);/)[1]);
+  return json.table.rows.map(r=>r.c.map(c=>c?(c.v!==null?c.v:''):''));
+}
+
+async function loadStudents() {
+  try {
+    const rows = await fetchSheet(STUDENTS_URL);
+    students = rows.slice(1).filter(r=>r[1]).map(r=>({
+      id:      String(r[0]||''),
+      name:    r[1]||'',
+      class:   r[2]||'',
+      parent:  r[3]||'',
+      phone:   String(r[4]||''),
+      termFee: parseFloat(r[5])||0,
+      paid:    parseFloat(r[6])||0,
+      pin:     String(r[11]||'—'),
+      contact: r[12]||'WhatsApp',
+      balance: parseFloat(r[13])||(parseFloat(r[5])-parseFloat(r[6]))||0,
+      english: parseFloat(r[7])||0,
+      math:    parseFloat(r[8])||0,
+      science: parseFloat(r[9])||0,
+      sst:     parseFloat(r[10])||0,
+    }));
+    renderStudents();
+    updateStats();
+  } catch(e) {
+    document.getElementById('studentsBody').innerHTML =
+      `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--red)">⚠️ Could not load. Ensure sheet is public.</td></tr>`;
+  }
+}
+
+function allStudents() { return [...students, ...localStudents]; }
+
+// ── RENDER STUDENTS TABLE ──
+function renderStudents() {
+  const tbody = document.getElementById('studentsBody');
+  const all = allStudents();
+  if(!all.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-dim)">No students found. Add students in Google Sheets.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = all.map((s,i)=>{
+    const bal = s.balance;
+    const statusClass = bal===0?'badge-green':bal<100000?'badge-orange':'badge-red';
+    const statusText  = bal===0?'Paid':bal<100000?'Partial':'Owing';
+    return `<tr onclick="viewProfile(${i})">
+      <td><div class="stu-cell">${av(s.name)}<div><div style="font-weight:600">${s.name}</div><div style="font-size:0.7rem;color:var(--text-dim)">${s.id}</div></div></div></td>
+      <td><span class="badge badge-primary">${s.class}</span></td>
+      <td>${s.parent}</td>
+      <td>${s.phone}</td>
+      <td style="font-weight:700;color:${bal>0?'var(--red)':'var(--green)'}">UGX ${fmt(bal)}</td>
+      <td><span class="badge ${statusClass}">${statusText}</span></td>
+      <td><button class="btn btn-outline" style="padding:5px 12px;font-size:0.72rem" onclick="event.stopPropagation();viewProfile(${i})">View</button></td>
+    </tr>`;
+  }).join('');
+  renderBalances();
+}
+
+// ── RENDER BALANCES ──
+function renderBalances() {
+  const tbody = document.getElementById('balancesBody');
+  const owing = allStudents().filter(s=>s.balance>0).sort((a,b)=>b.balance-a.balance);
+  if(!owing.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--green);font-weight:600">🎉 All students have paid!</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = owing.map((s,i)=>`
+    <tr onclick="viewProfile(allStudents().indexOf(s))">
+      <td><div class="stu-cell">${av(s.name)}<span style="font-weight:600">${s.name}</span></div></td>
+      <td><span class="badge badge-primary">${s.class}</span></td>
+      <td>${s.parent}</td>
+      <td>${s.phone}</td>
+      <td>UGX ${fmt(s.termFee)}</td>
+      <td style="color:var(--green);font-weight:600">UGX ${fmt(s.paid)}</td>
+      <td style="color:var(--red);font-weight:700">UGX ${fmt(s.balance)}</td>
+      <td>
+        <button class="btn btn-outline" style="padding:5px 10px;font-size:0.7rem" onclick="event.stopPropagation();sendWhatsApp('${s.parent}','${s.phone}','${s.name}',${s.balance},'${s.contact}')">
+          ${s.contact==='SMS'?'📱 SMS':'💬 WA'}
+        </button>
+      </td>
+    </tr>`).join('');
+}
+
+// ── STATS ──
+function updateStats() {
+  const all = allStudents();
+  document.getElementById('statTotal').textContent = all.length;
+  document.getElementById('statPaid').textContent  = all.filter(s=>s.balance===0).length;
+  document.getElementById('statOwing').textContent = all.filter(s=>s.balance>0).length;
+}
+
+// ── VIEW PROFILE ──
+function viewProfile(idx) {
+  const s = allStudents()[idx];
+  if(!s) return;
+  const color = avatarColors[s.name.charCodeAt(0)%avatarColors.length];
+  const initials = s.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const bal = s.balance;
+
+  const gradeLabel = score => score>=80?'A':score>=65?'B':score>=50?'C':'D';
+  const gradeClass = g => ({A:'gA',B:'gB',C:'gC',D:'gD'}[g]);
+
+  document.getElementById('profileBody').innerHTML = `
+    <div class="profile-hero">
+      <div class="profile-av" style="background:${color}">${initials}</div>
+      <div>
+        <div class="profile-name">${s.name}</div>
+        <div class="profile-sub">${s.id} · ${s.class}</div>
+        <div style="margin-top:8px"><span class="badge ${bal===0?'badge-green':bal<100000?'badge-orange':'badge-red'}">${bal===0?'Fully Paid':bal<100000?'Partial':'Owing'}</span></div>
+      </div>
+    </div>
+    <div class="profile-grid">
+      <div class="profile-field"><label>Parent</label><p>${s.parent}</p></div>
+      <div class="profile-field"><label>Phone</label><p>${s.phone}</p></div>
+      <div class="profile-field"><label>Contact Type</label><p>${s.contact}</p></div>
+      <div class="profile-field"><label>Term Fee</label><p>UGX ${fmt(s.termFee)}</p></div>
+      <div class="profile-field"><label>Amount Paid</label><p style="color:var(--green)">UGX ${fmt(s.paid)}</p></div>
+      <div class="profile-field"><label>Balance</label><p style="color:${bal>0?'var(--red)':'var(--green)'}">UGX ${fmt(bal)}</p></div>
+      <div class="profile-field">
+        <label>Parent PIN</label>
+        <div class="pin-field">
+          <span class="pin-val" id="pinDisplay">••••</span>
+          <button class="pin-toggle" onclick="togglePin('${s.pin}')">Show</button>
+        </div>
+      </div>
+    </div>
+    <div style="font-family:'Fraunces',serif;font-size:0.9rem;color:var(--primary);margin-bottom:12px">Academic Results</div>
+    <div class="grades-grid">
+      ${[{sub:'English',score:s.english},{sub:'Math',score:s.math},{sub:'Science',score:s.science},{sub:'SST',score:s.sst}].map(g=>`
+      <div class="grade-box">
+        <div class="subj">${g.sub}</div>
+        <div class="score">${g.score||'—'}</div>
+        <span class="grade-pill ${gradeClass(gradeLabel(g.score))}">${g.score?gradeLabel(g.score):'—'}</span>
+      </div>`).join('')}
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="sendWhatsApp('${s.parent}','${s.phone}','${s.name}',${bal},'${s.contact}')">
+        ${s.contact==='SMS'?'📱 Send SMS':'💬 WhatsApp Parent'}
+      </button>
+      <button class="btn btn-primary" onclick="closeModal()">Close</button>
+    </div>`;
+
+  document.getElementById('profileModal').classList.add('open');
+}
+
+function togglePin(pin) {
+  const el = document.getElementById('pinDisplay');
+  el.textContent = el.textContent === '••••' ? pin : '••••';
+}
+
+function closeModal() {
+  document.getElementById('profileModal').classList.remove('open');
+}
+
+// ── WHATSAPP / SMS ──
+function sendWhatsApp(parent, phone, student, balance, type) {
+  const clean = String(phone).replace(/\s/g,'');
+  const intl = '256' + clean.replace(/^0/,'');
+  const msg = encodeURIComponent(`Hello ${parent},\n\nThis is a message from Greenhill Academy regarding your child *${student}*.\n\n💰 Outstanding Fee Balance: UGX ${fmt(balance)}\n\nKindly clear the balance at your earliest convenience.\n\nThank you 🙏\n– Greenhill Academy`);
+  if(type==='SMS') {
+    window.open(`sms:${clean}?body=${msg}`,'_blank');
+  } else {
+    window.open(`https://wa.me/${intl}?text=${msg}`,'_blank');
+  }
+}
+
+// ── SEARCH ──
+function quickSearch(val) {
+  const dropdown = document.getElementById('quickDropdown');
+  if(!val.trim()) { dropdown.classList.remove('show'); return; }
+  const found = allStudents().filter(s=>
+    s.name.toLowerCase().includes(val.toLowerCase()) ||
+    s.id.toLowerCase().includes(val.toLowerCase()) ||
+    s.class.toLowerCase().includes(val.toLowerCase())
+  );
+  if(!found.length) { dropdown.classList.remove('show'); return; }
+  dropdown.classList.add('show');
+  dropdown.innerHTML = found.slice(0,6).map(s=>`
+    <div onclick="viewProfile(allStudents().indexOf(s));document.getElementById('quickDropdown').classList.remove('show')"
+      style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border)"
+      onmouseover="this.style.background='var(--primary-pale)'" onmouseout="this.style.background='#fff'">
+      <div style="font-weight:600;font-size:0.85rem">${s.name}</div>
+      <div style="font-size:0.72rem;color:var(--text-dim)">${s.id} · ${s.class} · Bal: UGX ${fmt(s.balance)}</div>
+    </div>`).join('');
+}
+
+function filterStudents(val) {
+  const tbody = document.getElementById('searchBody');
+  if(!val.trim()) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-dim)">Start typing to search...</td></tr>`;
+    return;
+  }
+  const found = allStudents().filter(s=>
+    s.name.toLowerCase().includes(val.toLowerCase()) ||
+    s.id.toLowerCase().includes(val.toLowerCase()) ||
+    s.class.toLowerCase().includes(val.toLowerCase()) ||
+    s.parent.toLowerCase().includes(val.toLowerCase())
+  );
+  if(!found.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-dim)">No student found.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = found.map(s=>`
+    <tr onclick="viewProfile(allStudents().indexOf(s))">
+      <td><div class="stu-cell">${av(s.name)}<span style="font-weight:600">${s.name}</span></div></td>
+      <td><span class="badge badge-primary">${s.class}</span></td>
+      <td>${s.parent}</td>
+      <td>${s.phone}</td>
+      <td style="font-weight:700;color:${s.balance>0?'var(--red)':'var(--green)'}">UGX ${fmt(s.balance)}</td>
+      <td>
+        <div class="pin-field">
+          <span style="font-family:'Fraunces',serif;letter-spacing:0.1em">••••</span>
+          <button class="pin-toggle" onclick="event.stopPropagation();this.previousElementSibling.textContent=this.previousElementSibling.textContent==='••••'?'${s.pin}':'••••'">Show</button>
+        </div>
+      </td>
+      <td><button class="btn btn-outline" style="padding:5px 10px;font-size:0.72rem" onclick="event.stopPropagation();viewProfile(allStudents().indexOf(s))">Profile</button></td>
+    </tr>`).join('');
+}
+
+// ── ADD STUDENT ──
+function addStudent() {
+  const name = document.getElementById('newName').value.trim();
+  if(!name) { showToast('Please enter student name', false); return; }
+  const s = {
+    id:      document.getElementById('newId').value.trim() || 'GH-' + String(allStudents().length+1).padStart(3,'0'),
+    name,
+    class:   document.getElementById('newClass').value,
+    parent:  document.getElementById('newParent').value.trim() || '—',
+    phone:   document.getElementById('newPhone').value.trim() || '—',
+    contact: document.getElementById('newContact').value,
+    termFee: parseFloat(document.getElementById('newFee').value)||0,
+    paid:    parseFloat(document.getElementById('newPaid').value)||0,
+    pin:     document.getElementById('newPin').value.trim() || '0000',
+    english: parseFloat(document.getElementById('newEng').value)||0,
+    math:    parseFloat(document.getElementById('newMath').value)||0,
+    science: parseFloat(document.getElementById('newSci').value)||0,
+    sst:     parseFloat(document.getElementById('newSST').value)||0,
+    balance: (parseFloat(document.getElementById('newFee').value)||0) - (parseFloat(document.getElementById('newPaid').value)||0),
+  };
+  localStudents.push(s);
+  renderStudents();
+  updateStats();
+  clearAddForm();
+  showToast(`✅ ${name} added successfully!`);
+  showPage('students', document.querySelector('.nav-item'));
+}
+
+function clearAddForm() {
+  ['newId','newName','newParent','newPhone','newFee','newPaid','newPin','newEng','newMath','newSci','newSST'].forEach(id=>{
+    document.getElementById(id).value='';
+  });
+}
+
+// ── EXPORT CSV ──
+function exportCSV() {
+  const rows = [['ID','Name','Class','Parent','Phone','TermFee','Paid','Balance','PIN']];
+  allStudents().forEach(s=>rows.push([s.id,s.name,s.class,s.parent,s.phone,s.termFee,s.paid,s.balance,s.pin]));
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = 'greenhill-students.csv';
+  a.click();
+}
+
+// ── HELPERS ──
+function av(name) {
+  const color = avatarColors[name.charCodeAt(0)%avatarColors.length];
+  const init = name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  return `<div class="stu-av" style="background:${color}">${init}</div>`;
+}
+function fmt(n) { return Number(n).toLocaleString(); }
+
+function showToast(msg, ok=true) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.style.background = ok ? 'var(--green)' : 'var(--orange)';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3500);
+}
+
+function showPage(page, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(el) el.classList.add('active');
+// ── TERM SELECTOR ──
+let currentTerm = 2;
+
+function selectTerm(term, el) {
+  currentTerm = term;
+  document.querySelectorAll('.term-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('newTerm').value = term;
+  renderStudents();
+  updateStats();
+  showToast(`✅ Switched to Term ${term}`);
+}
+
+// ── ROLE CATEGORIES ──
+const teachingRoles = ['Teacher','Deputy Headteacher','Headteacher','Other'];
+const supportRoles  = ['Cook','Matron','Askari','Nurse','Barber','Cleaner','Driver','Groundsman','Other'];
+
+function filterRolesByCategory(cat) {
+  const roles = cat === 'Teaching Staff' ? teachingRoles : supportRoles;
+  const sel   = document.getElementById('wRole');
+  sel.innerHTML = roles.map(r=>`<option value="${r}">${r}</option>`).join('');
+
+  // Highlight selected category
+  document.getElementById('teachingLabel').style.borderColor = cat==='Teaching Staff'?'var(--primary)':'var(--border)';
+  document.getElementById('supportLabel').style.borderColor  = cat==='Support Staff'?'var(--primary)':'var(--border)';
+  document.getElementById('teachingLabel').style.background  = cat==='Teaching Staff'?'var(--primary-pale)':'var(--bg)';
+  document.getElementById('supportLabel').style.background   = cat==='Support Staff'?'var(--primary-pale)':'var(--bg)';
+}
+
+// ── COMMUNICATIONS ──
+const SCHOOL_NAME = 'Greenhill Academy';
+
+// Show/hide class selector
+document.getElementById('msgRecipients').addEventListener('change', function() {
+  document.getElementById('classSelectWrap').style.display = this.value === 'class' ? 'block' : 'none';
+  updatePreviewCount();
+});
+
+function getRecipients() {
+  const type = document.getElementById('msgRecipients').value;
+  const cls  = document.getElementById('msgClass').value;
+  const all  = allStudents();
+  switch(type) {
+    case 'all':     return all;
+    case 'owing':   return all.filter(s=>s.balance>0);
+    case 'paid':    return all.filter(s=>s.balance===0);
+    case 'partial': return all.filter(s=>s.balance>0&&s.paid>0);
+    case 'class':   return all.filter(s=>s.class===cls);
+    default:        return all;
+  }
+}
+
+function updatePreviewCount() {
+  const r = getRecipients();
+  document.getElementById('msgPreviewCount').value = `${r.length} parent(s) will receive this`;
+}
+
+function previewMessage() {
+  const text    = document.getElementById('msgText').value.trim();
+  const website = document.getElementById('msgWebsite').value.trim();
+  const r       = getRecipients();
+  if(!text) { showToast('Please type a message first', false); return; }
+
+  const sample = r[0] || { name:'John Mukasa', parent:'Mary Mukasa', class:'P.6A', balance:50000 };
+  const preview = `Dear ${sample.parent},\n\n${text}\n\n${website ? '🌐 For more info visit: ' + website : ''}\n\nThank you 🙏\n– ${SCHOOL_NAME}`;
+
+  document.getElementById('msgPreviewContent').textContent = preview;
+  document.getElementById('msgPreviewCard').style.display = 'block';
+  document.getElementById('msgPreviewCard').scrollIntoView({ behavior:'smooth' });
+  updatePreviewCount();
+}
+
+function sendCustomMessage() {
+  const text = document.getElementById('msgText').value.trim();
+  if(!text) { showToast('Please type a message first', false); return; }
+  const r = getRecipients();
+  if(!r.length) { showToast('No recipients found', false); return; }
+
+  // Simulate sending
+  r.forEach(s => {
+    const msg = buildMessage(s, text);
+    if(s.contact === 'SMS') {
+      console.log(`SMS to ${s.phone}: ${msg}`);
+    } else {
+      console.log(`WhatsApp to ${s.phone}: ${msg}`);
+    }
+  });
+
+  logMessage('Custom Broadcast', r.length, text);
+  showToast(`✅ Message sent to ${r.length} parent(s)!`);
+  document.getElementById('msgText').value = '';
+  document.getElementById('msgPreviewCard').style.display = 'none';
+}
+
+function buildMessage(s, text) {
+  const website = document.getElementById('msgWebsite').value.trim();
+  return `Dear ${s.parent},\n\n${text}\n\n${website ? '🌐 For more info: ' + website : ''}\n\nThank you 🙏\n– ${SCHOOL_NAME}`;
+}
+
+// ── AUTO MESSAGES ──
+function sendBalanceReminders() {
+  const owing = allStudents().filter(s=>s.balance>0);
+  if(!owing.length) { showToast('🎉 No students with outstanding balance!'); return; }
+
+  owing.forEach(s => {
+    const pct = s.termFee > 0 ? Math.round((s.paid/s.termFee)*100) : 0;
+    const type = s.paid === 0 ? 'not paid' : 'partial';
+    let msg = '';
+    if(type === 'not paid') {
+      msg = `Dear ${s.parent}, your child ${s.name} (${s.class}) has not yet made any fee payment for Term 2. Outstanding balance: UGX ${fmt(s.balance)}. Please visit the school at your earliest convenience. Thank you 🙏`;
+    } else {
+      msg = `Dear ${s.parent}, this is a reminder that your child ${s.name} (${s.class}) has an outstanding fee balance of UGX ${fmt(s.balance)} for Term 2. Kindly clear at your earliest convenience. Thank you 🙏`;
+    }
+    msg += `\n\n🌐 ${document.getElementById('msgWebsite').value||'www.greenhillacademy.com'}\n– ${SCHOOL_NAME}`;
+    console.log(`${s.contact} to ${s.phone}: ${msg}`);
+  });
+
+  logMessage('Balance Reminders', owing.length, 'Personalized balance reminder');
+  showToast(`✅ Balance reminders sent to ${owing.length} parent(s)!`);
+}
+
+function sendThankYou() {
+  const paid = allStudents().filter(s=>s.balance===0&&s.termFee>0);
+  if(!paid.length) { showToast('No fully paid students yet', false); return; }
+
+  paid.forEach(s => {
+    const msg = `Dear ${s.parent}, we are pleased to inform you that your child ${s.name} (${s.class}) has CLEARED all fees for Term 2. Thank you so much for your support! God bless you 🎉🙏\n– ${SCHOOL_NAME}`;
+    console.log(`${s.contact} to ${s.phone}: ${msg}`);
+  });
+
+  logMessage('Thank You Messages', paid.length, 'Fees cleared thank you message');
+  showToast(`✅ Thank you messages sent to ${paid.length} parent(s)!`);
+}
+
+function sendEndOfTerm() {
+  const all = allStudents();
+  if(!all.length) { showToast('No students found', false); return; }
+
+  all.forEach(s => {
+    const balMsg = s.balance > 0 ? `\n\n💰 Outstanding Balance: UGX ${fmt(s.balance)} — Please clear before next term.` : '\n\n✅ Fees fully cleared. Thank you!';
+    const msg = `Dear ${s.parent},\n\nThis is to inform you that Term 2 has ended. Your child ${s.name} (${s.class}) should report back on the date announced.${balMsg}\n\n📋 Requirements for next term:\n- Exercise books\n- Pens and pencils\n- Clean school uniform\n- School shoes\n\n🌐 ${document.getElementById('msgWebsite').value||'www.greenhillacademy.com'}\n\nThank you 🙏\n– ${SCHOOL_NAME}`;
+    console.log(`${s.contact} to ${s.phone}: ${msg}`);
+  });
+
+  logMessage('End of Term', all.length, 'End of term message with requirements');
+  showToast(`✅ End of term messages sent to ${all.length} parent(s)!`);
+}
+
+// ── PAYMENT AUTO MESSAGE ──
+function sendPaymentConfirmation(student, amountPaid, newBalance) {
+  let msg = '';
+  if(newBalance === 0) {
+    msg = `Dear ${student.parent}, we have received UGX ${fmt(amountPaid)} for your child ${student.name} (${student.class}). 🎉 All fees are now FULLY CLEARED. Thank you so much! God bless you 🙏\n– ${SCHOOL_NAME}`;
+  } else {
+    msg = `Dear ${student.parent}, we have received UGX ${fmt(amountPaid)} for your child ${student.name} (${student.class}). Remaining balance: UGX ${fmt(newBalance)}. Thank you 🙏\n– ${SCHOOL_NAME}`;
+  }
+  console.log(`Auto ${student.contact} to ${student.phone}: ${msg}`);
+  showToast(`✅ Payment confirmation sent to ${student.parent}`);
+}
+
+function logMessage(type, count, preview) {
+  const tbody = document.getElementById('msgLogBody');
+  const now   = new Date().toLocaleTimeString('en-UG',{hour:'2-digit',minute:'2-digit'});
+  const typeClass = type.includes('Balance')?'badge-red':type.includes('Thank')?'badge-green':type.includes('End')?'badge-blue':'badge-orange';
+  const newRow = `<tr>
+    <td><span class="badge ${typeClass}">${type}</span></td>
+    <td>${count} parents</td>
+    <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${preview}</td>
+    <td>${now}</td>
+    <td><span class="badge badge-green">Sent</span></td>
+  </tr>`;
+
+  if(tbody.querySelector('td[colspan]')) tbody.innerHTML = '';
+  tbody.insertAdjacentHTML('afterbegin', newRow);
+}
+
+function fmt(n) { return Number(n).toLocaleString(); }
+
+  const titles = {students:'All Students',add:'Add New Student',search:'Search Student',balances:'Fee Balances',workers:'All Workers',addworker:'Register Worker',comms:'Communications'};
+  document.getElementById('topbarTitle').textContent = titles[page]||page;
+}
+
+// ── WORKERS ──
+let workers = [];
+let quitWorkers = [];
+const workerColors = ['#1b4f72','#117a65','#6e2f8a','#b7770d','#c0392b','#2e86c1','#1e8449'];
+
+function addWorker() {
+  const name = document.getElementById('wName').value.trim();
+  const cat  = document.querySelector('input[name="staffCat"]:checked');
+  if(!name) { showToast('Please enter worker name', false); return; }
+  if(!cat)  { showToast('Please select staff category', false); return; }
+  const w = {
+    id:       document.getElementById('wId').value.trim() || 'WK-' + String(workers.length+1).padStart(3,'0'),
+    name,
+    category: cat.value,
+    role:     document.getElementById('wRole').value,
+    phone:    document.getElementById('wPhone').value.trim() || '—',
+    contact:  document.getElementById('wContact').value,
+    payType:  document.getElementById('wPayType').value,
+    payAmt:   parseFloat(document.getElementById('wPayAmt').value)||0,
+    start:    document.getElementById('wStartDate').value || new Date().toLocaleDateString('en-UG'),
+    status:   'Active',
+  };
+  workers.push(w);
+  renderWorkers();
+  clearWorkerForm();
+  showToast(`✅ ${name} registered successfully!`);
+  showPage('workers', document.querySelectorAll('.nav-item')[5]);
+}
+
+function renderWorkers() {
+  const grid = document.getElementById('workersGrid');
+  const active = workers.filter(w=>w.status==='Active');
+  if(!active.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim)">No active workers. Add workers using the form.</div>`;
+  } else {
+    grid.innerHTML = active.map(w=>{
+      const color = workerColors[w.name.charCodeAt(0)%workerColors.length];
+      const init = w.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+      const catClass = w.category==='Teaching Staff'?'badge-blue':'badge-green';
+      return `<div class="worker-card">
+        <div class="worker-top">
+          <div class="worker-av" style="background:${color}">${init}</div>
+          <div><div class="worker-name">${w.name}</div><div class="worker-role">${w.role}</div></div>
+        </div>
+        <div style="margin-bottom:8px"><span class="badge ${catClass}">${w.category||'Staff'}</span></div>
+        <div class="worker-pay">UGX ${fmt(w.payAmt)}</div>
+        <div class="worker-freq">Per ${w.payType} · Since ${w.start}</div>
+        <div class="worker-actions">
+          <button class="worker-btn quit" onclick="markQuit('${w.id}')">Mark as Quit</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  renderQuitWorkers();
+}
+
+function markQuit(id) {
+  if(!confirm('Mark this worker as Quit? They will be removed from payroll.')) return;
+  const w = workers.find(x=>x.id===id);
+  if(w) { w.status = 'Quit'; quitWorkers.push(w); }
+  renderWorkers();
+  showToast(`Worker marked as Quit`);
+}
+
+function renderQuitWorkers() {
+  const tbody = document.getElementById('quitWorkersBody');
+  const quit = workers.filter(w=>w.status==='Quit');
+  if(!quit.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-dim)">No inactive workers.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = quit.map(w=>`
+    <tr>
+      <td><div class="stu-cell"><div class="stu-av" style="background:#aaa;width:30px;height:30px;font-size:0.7rem">${w.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()}</div><span style="font-weight:600">${w.name}</span></div></td>
+      <td>${w.role}</td>
+      <td>UGX ${fmt(w.payAmt)}/${w.payType}</td>
+      <td>${w.phone}</td>
+      <td><span class="badge badge-red">Quit</span></td>
+      <td><button class="btn btn-outline" style="padding:5px 10px;font-size:0.72rem" onclick="reinstateWorker('${w.id}')">Reinstate</button></td>
+    </tr>`).join('');
+}
+
+function reinstateWorker(id) {
+  const w = workers.find(x=>x.id===id);
+  if(w) { w.status = 'Active'; }
+  renderWorkers();
+  showToast(`✅ Worker reinstated!`);
+}
+
+function clearWorkerForm() {
+  ['wName','wPhone','wPayAmt','wId'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('wStartDate').value = '';
+}
+
+</script>
+</body>
+</html>

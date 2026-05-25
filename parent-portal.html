@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Greenhill Academy – Parent Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --primary: #1b4f72;
+  --primary-light: #2e86c1;
+  --primary-pale: #d6eaf8;
+  --green: #1a7a4a;
+  --green-pale: #d4efdf;
+  --red: #b03a2e;
+  --red-pale: #fadbd8;
+  --orange: #d35400;
+  --orange-pale: #fdebd0;
+  --accent: #f0a500;
+  --bg: #f0f4f8;
+  --card: #ffffff;
+  --text: #1a202c;
+  --text-dim: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 4px 24px rgba(0,0,0,0.10);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.15);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  font-size:15px;
+}
+
+/* ── LOGIN SCREEN ── */
+#loginScreen {
+  min-height:100vh;
+  background:linear-gradient(160deg,#0d2d47 0%,#1b4f72 50%,#0d2d47 100%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  gap:20px;
+}
+#loginScreen.hidden { display:none; }
+
+.school-header {
+  text-align:center;
+  margin-bottom:8px;
+}
+.school-logo {
+  width:72px; height:72px;
+  background:rgba(255,255,255,0.12);
+  border-radius:22px;
+  display:flex; align-items:center; justify-content:center;
+  margin:0 auto 14px;
+  border:2px solid rgba(255,255,255,0.2);
+}
+.school-logo svg { width:36px; height:36px; fill:#fff; }
+.school-header h1 {
+  font-family:'Fraunces',serif;
+  font-size:1.6rem;
+  color:#fff;
+  line-height:1.2;
+}
+.school-header p {
+  font-size:0.8rem;
+  color:rgba(255,255,255,0.55);
+  margin-top:5px;
+}
+
+.login-box {
+  background:#fff;
+  border-radius:24px;
+  padding:32px 28px;
+  width:100%;
+  max-width:380px;
+  box-shadow:var(--shadow-lg);
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn { from{opacity:0;transform:scale(.92) translateY(16px)} to{opacity:1;transform:scale(1) translateY(0)} }
+
+.login-box h2 {
+  font-family:'Fraunces',serif;
+  font-size:1.2rem;
+  color:var(--primary);
+  margin-bottom:6px;
+}
+.login-box .subtitle {
+  font-size:0.78rem;
+  color:var(--text-dim);
+  margin-bottom:24px;
+  line-height:1.5;
+}
+
+.field { margin-bottom:16px; }
+.field label {
+  display:block;
+  font-size:0.7rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.07em;
+  color:var(--text-dim);
+  margin-bottom:6px;
+}
+.field input {
+  width:100%;
+  background:var(--bg);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:13px 16px;
+  font-family:'DM Sans',sans-serif;
+  font-size:1rem;
+  color:var(--text);
+  outline:none;
+  transition:border-color .2s, background .2s;
+  letter-spacing:0.02em;
+}
+.field input:focus { border-color:var(--primary-light); background:#fff; }
+.field input::placeholder { color:#b0bec5; }
+
+.login-err {
+  background:var(--red-pale);
+  color:var(--red);
+  border-radius:10px;
+  padding:10px 14px;
+  font-size:0.8rem;
+  font-weight:600;
+  margin-bottom:14px;
+  display:none;
+  animation:shake .3s ease;
+}
+.login-err.show { display:block; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+.btn-login {
+  width:100%;
+  background:var(--primary);
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  padding:14px;
+  font-family:'DM Sans',sans-serif;
+  font-size:1rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .2s, transform .15s;
+  letter-spacing:0.02em;
+}
+.btn-login:hover { background:var(--primary-light); transform:translateY(-1px); }
+.btn-login:active { transform:scale(0.98); }
+
+.login-hint {
+  text-align:center;
+  margin-top:16px;
+  font-size:0.73rem;
+  color:var(--text-dim);
+  line-height:1.5;
+}
+.login-hint strong { color:var(--primary); }
+
+.portal-footer {
+  font-size:0.68rem;
+  color:rgba(255,255,255,0.35);
+  text-align:center;
+}
+.portal-footer strong { color:rgba(255,255,255,0.6); }
+
+/* ── PORTAL SCREEN ── */
+#portalScreen {
+  display:none;
+  flex-direction:column;
+  min-height:100vh;
+  background:var(--bg);
+}
+#portalScreen.visible { display:flex; }
+
+/* TOP HEADER */
+.portal-header {
+  background:var(--primary);
+  padding:20px 20px 28px;
+  position:relative;
+  overflow:hidden;
+}
+.portal-header::before {
+  content:'';
+  position:absolute;
+  top:-40px; right:-40px;
+  width:160px; height:160px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.05);
+}
+.portal-header::after {
+  content:'';
+  position:absolute;
+  bottom:-60px; left:-30px;
+  width:180px; height:180px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.04);
+}
+.header-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+  position:relative;
+  z-index:2;
+}
+.header-school {
+  font-size:0.75rem;
+  color:rgba(255,255,255,0.6);
+  font-weight:600;
+  letter-spacing:0.04em;
+}
+.btn-logout-small {
+  background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.2);
+  border-radius:20px;
+  padding:5px 12px;
+  color:rgba(255,255,255,0.7);
+  font-size:0.72rem;
+  font-weight:600;
+  cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  transition:all .2s;
+}
+.btn-logout-small:hover { background:rgba(255,255,255,0.2); color:#fff; }
+
+.student-hero {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  position:relative;
+  z-index:2;
+}
+.student-av-big {
+  width:64px; height:64px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Fraunces',serif;
+  font-weight:700;
+  font-size:1.4rem;
+  color:#fff;
+  border:3px solid rgba(255,255,255,0.3);
+  flex-shrink:0;
+}
+.student-hero-name {
+  font-family:'Fraunces',serif;
+  font-size:1.3rem;
+  color:#fff;
+  line-height:1.2;
+}
+.student-hero-sub {
+  font-size:0.78rem;
+  color:rgba(255,255,255,0.6);
+  margin-top:4px;
+}
+.student-hero-id {
+  font-size:0.68rem;
+  color:rgba(255,255,255,0.45);
+  margin-top:2px;
+  letter-spacing:0.04em;
+}
+
+/* ── PORTAL CONTENT ── */
+.portal-content {
+  padding:20px 16px;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  margin-top:-12px;
+}
+
+/* FEE STATUS CARD */
+.fee-card {
+  background:var(--card);
+  border-radius:20px;
+  padding:20px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+}
+.fee-card-title {
+  font-size:0.7rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.07em;
+  color:var(--text-dim);
+  margin-bottom:16px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.fee-card-title svg { width:14px; height:14px; fill:var(--text-dim); }
+
+.fee-amounts {
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:12px;
+  margin-bottom:18px;
+}
+.fee-amount-box { text-align:center; }
+.fee-amount-label {
+  font-size:0.65rem;
+  color:var(--text-dim);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+  margin-bottom:5px;
+}
+.fee-amount-val {
+  font-family:'Fraunces',serif;
+  font-size:1.1rem;
+  font-weight:700;
+  line-height:1.1;
+}
+.fee-amount-val.total { color:var(--primary); }
+.fee-amount-val.paid  { color:var(--green); }
+.fee-amount-val.bal   { color:var(--red); }
+.fee-amount-val.cleared { color:var(--green); }
+
+/* Progress */
+.fee-progress-wrap { margin-bottom:10px; }
+.fee-progress-label {
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:6px;
+  font-size:0.75rem;
+}
+.fee-progress-label span:first-child { font-weight:600; color:var(--text); }
+.fee-progress-label span:last-child { color:var(--text-dim); }
+.fee-progress-bar {
+  height:10px;
+  background:var(--border);
+  border-radius:20px;
+  overflow:hidden;
+}
+.fee-progress-fill {
+  height:100%;
+  border-radius:20px;
+  transition:width 1.2s ease;
+}
+
+/* Status badge large */
+.status-banner {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 16px;
+  border-radius:12px;
+  font-weight:700;
+  font-size:0.85rem;
+  margin-top:4px;
+}
+.status-banner svg { width:18px; height:18px; flex-shrink:0; }
+.status-banner.paid { background:var(--green-pale); color:var(--green); }
+.status-banner.paid svg { fill:var(--green); }
+.status-banner.partial { background:var(--orange-pale); color:var(--orange); }
+.status-banner.partial svg { fill:var(--orange); }
+.status-banner.owing { background:var(--red-pale); color:var(--red); }
+.status-banner.owing svg { fill:var(--red); }
+
+/* ── INFO CARD ── */
+.info-card {
+  background:var(--card);
+  border-radius:20px;
+  padding:20px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+}
+.info-card-title {
+  font-size:0.7rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.07em;
+  color:var(--text-dim);
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.info-card-title svg { width:14px; height:14px; fill:var(--text-dim); }
+.info-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px 0;
+  border-bottom:1px solid var(--border);
+}
+.info-row:last-child { border-bottom:none; }
+.info-label { font-size:0.8rem; color:var(--text-dim); }
+.info-value { font-size:0.85rem; font-weight:600; color:var(--text); text-align:right; }
+
+/* ── NOTICE CARD ── */
+.notice-card {
+  background:linear-gradient(135deg,#0d2d47,#1b4f72);
+  border-radius:20px;
+  padding:20px;
+  box-shadow:var(--shadow);
+  color:#fff;
+}
+.notice-title {
+  font-family:'Fraunces',serif;
+  font-size:1rem;
+  margin-bottom:8px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.notice-body {
+  font-size:0.8rem;
+  color:rgba(255,255,255,0.7);
+  line-height:1.6;
+}
+.notice-contact {
+  margin-top:14px;
+  display:flex;
+  gap:10px;
+}
+.notice-btn {
+  flex:1;
+  background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.2);
+  border-radius:10px;
+  padding:10px;
+  color:#fff;
+  font-family:'DM Sans',sans-serif;
+  font-size:0.78rem;
+  font-weight:600;
+  cursor:pointer;
+  text-align:center;
+  transition:all .2s;
+  text-decoration:none;
+  display:block;
+}
+.notice-btn:hover { background:rgba(255,255,255,0.22); }
+
+/* ── ACADEMIC NOTICE ── */
+.academic-card {
+  background:var(--card);
+  border-radius:20px;
+  padding:20px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  text-align:center;
+}
+.academic-icon {
+  width:56px; height:56px;
+  background:var(--primary-pale);
+  border-radius:16px;
+  display:flex; align-items:center; justify-content:center;
+  margin:0 auto 12px;
+}
+.academic-icon svg { width:26px; height:26px; fill:var(--primary); }
+.academic-title {
+  font-family:'Fraunces',serif;
+  font-size:1rem;
+  color:var(--primary);
+  margin-bottom:6px;
+}
+.academic-text {
+  font-size:0.78rem;
+  color:var(--text-dim);
+  line-height:1.6;
+}
+.academic-badge {
+  display:inline-block;
+  background:var(--primary-pale);
+  color:var(--primary);
+  font-size:0.72rem;
+  font-weight:700;
+  padding:5px 14px;
+  border-radius:20px;
+  margin-top:12px;
+}
+
+/* ── BOTTOM SAFE AREA ── */
+.safe-area { height:24px; }
+
+/* ── ANIMATIONS ── */
+.portal-content > * {
+  animation:slideUp .4s ease both;
+}
+.portal-content > *:nth-child(1) { animation-delay:0.05s; }
+.portal-content > *:nth-child(2) { animation-delay:0.12s; }
+.portal-content > *:nth-child(3) { animation-delay:0.19s; }
+.portal-content > *:nth-child(4) { animation-delay:0.26s; }
+@keyframes slideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="school-header">
+    <div class="school-logo">
+      <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+    </div>
+    <h1>Greenhill Academy</h1>
+    <p>Parent & Guardian Portal</p>
+  </div>
+
+  <div class="login-box">
+    <h2>Welcome, Parent</h2>
+    <p class="subtitle">Enter your child's Student ID and your secret PIN to view their school information.</p>
+
+    <div class="field">
+      <label>Student ID</label>
+      <input type="text" id="loginId" placeholder="e.g. GH-001" autocomplete="off"/>
+    </div>
+    <div class="field">
+      <label>Your PIN</label>
+      <input type="password" id="loginPin" placeholder="Enter PIN" maxlength="6" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+
+    <div class="login-err" id="loginErr">❌ Incorrect Student ID or PIN. Please try again.</div>
+
+    <button class="btn-login" onclick="doLogin()">View My Child's Info</button>
+
+    <div class="login-hint">
+      Forgot your PIN? <strong>Contact the school office</strong><br/>
+      for assistance. 📞 0700 000 000
+    </div>
+  </div>
+
+  <div class="portal-footer">
+    Powered by <strong>Nexlora Digital Systems</strong>
+  </div>
+</div>
+
+<!-- PORTAL SCREEN -->
+<div id="portalScreen">
+
+  <div class="portal-header">
+    <div class="header-top">
+      <span class="header-school">🏫 Greenhill Academy</span>
+      <button class="btn-logout-small" onclick="doLogout()">Sign Out</button>
+    </div>
+    <div class="student-hero">
+      <div class="student-av-big" id="portalAv" style="background:#1b4f72">AB</div>
+      <div>
+        <div class="student-hero-name" id="portalName">Student Name</div>
+        <div class="student-hero-sub" id="portalClass">Class · Term 2, 2025</div>
+        <div class="student-hero-id" id="portalId">ID: GH-000</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="portal-content">
+
+    <!-- FEE STATUS -->
+    <div class="fee-card">
+      <div class="fee-card-title">
+        <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+        Fee Status — Term 2, 2025
+      </div>
+
+      <div class="fee-amounts">
+        <div class="fee-amount-box">
+          <div class="fee-amount-label">Term Fee</div>
+          <div class="fee-amount-val total" id="feeTotal">UGX 0</div>
+        </div>
+        <div class="fee-amount-box">
+          <div class="fee-amount-label">Paid</div>
+          <div class="fee-amount-val paid" id="feePaid">UGX 0</div>
+        </div>
+        <div class="fee-amount-box">
+          <div class="fee-amount-label">Balance</div>
+          <div class="fee-amount-val bal" id="feeBalance">UGX 0</div>
+        </div>
+      </div>
+
+      <div class="fee-progress-wrap">
+        <div class="fee-progress-label">
+          <span>Payment Progress</span>
+          <span id="feePct">0%</span>
+        </div>
+        <div class="fee-progress-bar">
+          <div class="fee-progress-fill" id="feeProgressFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="status-banner" id="statusBanner">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+        <span id="statusText">Loading...</span>
+      </div>
+    </div>
+
+    <!-- STUDENT INFO -->
+    <div class="info-card">
+      <div class="info-card-title">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        Student Information
+      </div>
+      <div class="info-row">
+        <span class="info-label">Full Name</span>
+        <span class="info-value" id="infoName">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Student ID</span>
+        <span class="info-value" id="infoId">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Class</span>
+        <span class="info-value" id="infoClass">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Academic Term</span>
+        <span class="info-value">Term 2, 2025</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Parent/Guardian</span>
+        <span class="info-value" id="infoParent">—</span>
+      </div>
+    </div>
+
+    <!-- ACADEMIC NOTICE -->
+    <div class="academic-card">
+      <div class="academic-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+      </div>
+      <div class="academic-title">Academic Report Card</div>
+      <div class="academic-text">
+        Your child's full academic results and report card are available for collection at the school office at the end of term.
+        <br/><br/>
+        Please visit the school to collect the physical report card.
+      </div>
+      <div class="academic-badge">📋 Collect at School Office</div>
+    </div>
+
+    <!-- CONTACT SCHOOL -->
+    <div class="notice-card">
+      <div class="notice-title">
+        📢 Need Help?
+      </div>
+      <div class="notice-body">
+        For fee payments, inquiries or to speak with your child's teacher, contact the school directly.
+      </div>
+      <div class="notice-contact">
+        <a href="tel:0700000000" class="notice-btn">📞 Call School</a>
+        <a href="https://wa.me/256700000000" class="notice-btn" target="_blank">💬 WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="safe-area"></div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──
+const SHEET_ID = '1xyxccJv5_KHPRlU_5m34hBKJORR3YX9dzSCRkmOASUA';
+const STUDENTS_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Sheet1`;
+
+const avatarColors = ['#1b4f72','#117a65','#6e2f8a','#b7770d','#c0392b','#2e86c1','#1e8449'];
+let students = [];
+
+// ── LOAD SHEET ──
+async function loadStudents() {
+  try {
+    const res  = await fetch(STUDENTS_URL);
+    const text = await res.text();
+    const json = JSON.parse(text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);/)[1]);
+    students = json.table.rows.map(r=>r.c.map(c=>c?(c.v!==null?c.v:''):'')).slice(1).filter(r=>r[1]).map(r=>({
+      id:      String(r[0]||'').trim(),
+      name:    r[1]||'',
+      class:   r[2]||'',
+      parent:  r[3]||'',
+      phone:   String(r[4]||''),
+      termFee: parseFloat(r[5])||0,
+      paid:    parseFloat(r[6])||0,
+      pin:     String(r[11]||'').trim(),
+      balance: parseFloat(r[13])||(parseFloat(r[5])-parseFloat(r[6]))||0,
+    }));
+  } catch(e) {
+    // fallback demo data
+    students = [
+      {id:'GH-001',name:'Aisha Nakato',   class:'P.6A',parent:'Sarah Nakato',  phone:'0772100001',termFee:500000,paid:450000,balance:50000, pin:'4821'},
+      {id:'GH-002',name:'Brian Ssemanda', class:'P.4B',parent:'John Ssemanda', phone:'0751200002',termFee:400000,paid:400000,balance:0,     pin:'3344'},
+      {id:'GH-003',name:'Grace Nalubega', class:'P.7A',parent:'Peter Nalubega',phone:'0700300003',termFee:550000,paid:550000,balance:0,     pin:'7890'},
+    ];
+  }
+}
+
+// ── LOGIN ──
+async function doLogin() {
+  const id  = document.getElementById('loginId').value.trim().toUpperCase();
+  const pin = document.getElementById('loginPin').value.trim();
+  const err = document.getElementById('loginErr');
+
+  // Load if not loaded yet
+  if(!students.length) await loadStudents();
+
+  // Always include demo students as fallback
+  const demoStudents = [
+    {id:'GH-001',name:'Aisha Nakato',   class:'P.6A',parent:'Sarah Nakato',  termFee:500000,paid:450000,balance:50000, pin:'4821'},
+    {id:'GH-002',name:'Brian Ssemanda', class:'P.4B',parent:'John Ssemanda', termFee:400000,paid:400000,balance:0,     pin:'3344'},
+    {id:'GH-003',name:'Grace Nalubega', class:'P.7A',parent:'Peter Nalubega',termFee:550000,paid:550000,balance:0,     pin:'7890'},
+  ];
+
+  const allStudents = students.length ? students : demoStudents;
+
+  const student = allStudents.find(s =>
+    s.id.trim().toUpperCase() === id && String(s.pin).trim() === pin
+  );
+
+  if(student) {
+    showPortal(student);
+  } else {
+    err.classList.add('show');
+    document.getElementById('loginPin').value = '';
+    setTimeout(()=>err.classList.remove('show'), 3500);
+  }
+}
+
+// ── SHOW PORTAL ──
+function showPortal(s) {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('portalScreen').classList.add('visible');
+
+  const color = avatarColors[s.name.charCodeAt(0)%avatarColors.length];
+  const init  = s.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const bal   = s.balance;
+  const pct   = s.termFee > 0 ? Math.round((s.paid/s.termFee)*100) : 0;
+
+  // Header
+  document.getElementById('portalAv').style.background = color;
+  document.getElementById('portalAv').textContent = init;
+  document.getElementById('portalName').textContent = s.name;
+  document.getElementById('portalClass').textContent = s.class + ' · Term 2, 2025';
+  document.getElementById('portalId').textContent = 'ID: ' + s.id;
+
+  // Fee amounts
+  document.getElementById('feeTotal').textContent   = 'UGX ' + fmt(s.termFee);
+  document.getElementById('feePaid').textContent    = 'UGX ' + fmt(s.paid);
+  document.getElementById('feeBalance').textContent = 'UGX ' + fmt(bal);
+  document.getElementById('feePct').textContent     = pct + '%';
+
+  // Progress bar
+  const fillEl = document.getElementById('feeProgressFill');
+  fillEl.style.width = '0%';
+  fillEl.style.background = pct===100?'var(--green)':pct>=60?'var(--primary-light)':'var(--orange)';
+  setTimeout(()=>{ fillEl.style.width = pct + '%'; }, 100);
+
+  // Status banner
+  const banner = document.getElementById('statusBanner');
+  const statusText = document.getElementById('statusText');
+  if(bal === 0) {
+    banner.className = 'status-banner paid';
+    banner.querySelector('svg').innerHTML = '<path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>';
+    statusText.textContent = '✅ Fees fully cleared. Thank you!';
+  } else if(pct >= 50) {
+    banner.className = 'status-banner partial';
+    banner.querySelector('svg').innerHTML = '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>';
+    statusText.textContent = `⚠️ Balance of UGX ${fmt(bal)} remaining. Please clear soon.`;
+  } else {
+    banner.className = 'status-banner owing';
+    banner.querySelector('svg').innerHTML = '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>';
+    statusText.textContent = `❌ UGX ${fmt(bal)} outstanding. Please visit school.`;
+  }
+
+  // Info section
+  document.getElementById('infoName').textContent   = s.name;
+  document.getElementById('infoId').textContent     = s.id;
+  document.getElementById('infoClass').textContent  = s.class;
+  document.getElementById('infoParent').textContent = s.parent;
+}
+
+// ── LOGOUT ──
+function doLogout() {
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('portalScreen').classList.remove('visible');
+  document.getElementById('loginId').value  = '';
+  document.getElementById('loginPin').value = '';
+}
+
+// ── HELPERS ──
+function fmt(n) { return Number(n).toLocaleString(); }
+
+// Load students on page open
+loadStudents();
+</script>
+</body>
+</html>

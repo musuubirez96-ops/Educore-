@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduCore – Principal</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #f0f4f8;
+  --card: #ffffff;
+  --primary: #4a1080;
+  --primary-light: #6c1db5;
+  --primary-pale: #ede0f7;
+  --accent: #f0a500;
+  --green: #1a7a4a;
+  --green-pale: #d4efdf;
+  --red: #b03a2e;
+  --red-pale: #fadbd8;
+  --orange: #d35400;
+  --orange-pale: #fdebd0;
+  --blue: #1b4f72;
+  --blue-pale: #d6eaf8;
+  --text: #1a202c;
+  --text-dim: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 2px 16px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  --sidebar-w: 230px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:14px; }
+
+/* ── LOGIN ── */
+#loginScreen {
+  position:fixed; inset:0;
+  background:linear-gradient(145deg,#1e0040 0%,#4a1080 60%,#1e0040 100%);
+  display:flex; align-items:center; justify-content:center;
+  z-index:9999; flex-direction:column; gap:16px;
+}
+#loginScreen.hidden { display:none; }
+.login-card {
+  background:#fff; border-radius:24px; padding:42px 38px;
+  width:360px; max-width:94vw;
+  box-shadow:0 32px 80px rgba(0,0,0,0.4);
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn { from{opacity:0;transform:scale(.9) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
+.login-brand { text-align:center; margin-bottom:30px; }
+.login-icon { width:64px; height:64px; background:var(--primary-pale); border-radius:20px; display:flex; align-items:center; justify-content:center; margin:0 auto 14px; }
+.login-icon svg { width:32px; height:32px; fill:var(--primary); }
+.login-brand h1 { font-family:'Fraunces',serif; font-size:1.5rem; color:var(--primary); }
+.login-brand p { font-size:0.75rem; color:var(--text-dim); margin-top:3px; }
+.login-role-badge { display:inline-block; background:var(--primary-pale); color:var(--primary); font-size:0.7rem; font-weight:700; padding:4px 12px; border-radius:20px; margin-top:8px; letter-spacing:0.05em; text-transform:uppercase; }
+.login-field { margin-bottom:16px; }
+.login-field label { display:block; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-dim); margin-bottom:6px; }
+.login-field input { width:100%; background:var(--bg); border:1.5px solid var(--border); border-radius:11px; padding:12px 14px; font-family:'DM Sans',sans-serif; font-size:0.9rem; color:var(--text); outline:none; transition:border-color .2s; }
+.login-field input:focus { border-color:var(--primary-light); }
+.login-err { background:var(--red-pale); color:var(--red); border-radius:9px; padding:9px 14px; font-size:0.78rem; font-weight:600; margin-bottom:14px; display:none; }
+.login-err.show { display:block; animation:shake .3s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.btn-login { width:100%; background:var(--primary); color:#fff; border:none; border-radius:11px; padding:14px; font-family:'DM Sans',sans-serif; font-size:0.92rem; font-weight:700; cursor:pointer; transition:background .2s, transform .15s; }
+.btn-login:hover { background:var(--primary-light); transform:translateY(-1px); }
+.login-footer { font-size:0.68rem; color:rgba(255,255,255,0.4); text-align:center; }
+.login-footer strong { color:rgba(255,255,255,0.7); }
+
+/* ── APP ── */
+#appShell { display:none; }
+#appShell.visible { display:flex; min-height:100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar { width:var(--sidebar-w); background:var(--primary); position:fixed; top:0; left:0; bottom:0; display:flex; flex-direction:column; z-index:100; }
+.sidebar-brand { padding:22px 18px 18px; border-bottom:1px solid rgba(255,255,255,0.1); }
+.sidebar-brand .edu { font-family:'Fraunces',serif; font-size:1.3rem; color:#fff; letter-spacing:-0.02em; }
+.sidebar-brand .edu span { color:var(--accent); }
+.sidebar-brand p { font-size:0.65rem; color:rgba(255,255,255,0.4); margin-top:2px; letter-spacing:0.06em; text-transform:uppercase; }
+.sidebar-user { padding:14px 18px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:10px; }
+.user-av { width:36px; height:36px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.82rem; color:#fff; flex-shrink:0; }
+.user-name { font-size:0.82rem; font-weight:600; color:#fff; }
+.user-role { font-size:0.65rem; color:rgba(255,255,255,0.45); }
+.online-dot { width:7px; height:7px; border-radius:50%; background:#3bff8f; box-shadow:0 0 6px #3bff8f; margin-left:auto; flex-shrink:0; }
+.sidebar-nav { flex:1; padding:14px 0; overflow-y:auto; }
+.nav-label { font-size:0.6rem; color:rgba(255,255,255,0.28); letter-spacing:0.1em; text-transform:uppercase; padding:10px 18px 5px; }
+.nav-item { display:flex; align-items:center; gap:11px; padding:11px 18px; cursor:pointer; color:rgba(255,255,255,0.55); font-size:0.83rem; font-weight:500; border-left:3px solid transparent; transition:all .2s; }
+.nav-item:hover { background:rgba(255,255,255,0.07); color:#fff; }
+.nav-item.active { background:rgba(255,255,255,0.1); color:#fff; border-left-color:var(--accent); }
+.nav-item svg { width:17px; height:17px; flex-shrink:0; }
+.sidebar-footer { padding:14px 18px; border-top:1px solid rgba(255,255,255,0.08); }
+.btn-signout { width:100%; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:9px; padding:9px; color:rgba(255,255,255,0.6); font-family:'DM Sans',sans-serif; font-size:0.78rem; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; transition:all .2s; }
+.btn-signout:hover { background:var(--red-pale); color:var(--red); border-color:transparent; }
+.btn-signout svg { width:14px; height:14px; }
+
+/* ── MAIN ── */
+.main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; }
+.topbar { background:var(--card); border-bottom:1px solid var(--border); padding:0 26px; height:58px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; box-shadow:var(--shadow); }
+.topbar-title { font-family:'Fraunces',serif; font-size:1.1rem; color:var(--primary); }
+.topbar-right { display:flex; align-items:center; gap:12px; }
+.datetime { font-size:0.75rem; color:var(--text-dim); font-weight:500; }
+
+/* ── SEARCH ── */
+.search-wrap { position:relative; display:flex; align-items:center; background:var(--bg); border:1.5px solid var(--border); border-radius:11px; padding:8px 14px; gap:8px; width:240px; transition:border-color .2s; }
+.search-wrap:focus-within { border-color:var(--primary-light); background:#fff; }
+.search-wrap svg { width:16px; height:16px; fill:var(--text-dim); flex-shrink:0; }
+.search-wrap input { border:none; background:none; font-family:'DM Sans',sans-serif; font-size:0.85rem; color:var(--text); outline:none; width:100%; }
+.search-dropdown { position:absolute; top:calc(100% + 6px); left:0; right:0; background:#fff; border:1.5px solid var(--primary-light); border-radius:12px; box-shadow:var(--shadow-lg); z-index:200; display:none; max-height:260px; overflow-y:auto; }
+.search-dropdown.show { display:block; }
+
+/* ── CONTENT ── */
+.content { padding:24px; flex:1; }
+.page { display:none; }
+.page.active { display:block; animation:fadeUp .3s ease both; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── STAT GRID ── */
+.stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+.stat-card { background:var(--card); border-radius:16px; padding:18px 20px; border:1px solid var(--border); box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px; transition:transform .2s; }
+.stat-card:hover { transform:translateY(-2px); }
+.stat-top { display:flex; align-items:center; justify-content:space-between; }
+.stat-ic { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; }
+.stat-ic svg { width:20px; height:20px; }
+.stat-ic.purple { background:var(--primary-pale); } .stat-ic.purple svg { fill:var(--primary); }
+.stat-ic.green  { background:var(--green-pale); }  .stat-ic.green svg  { fill:var(--green); }
+.stat-ic.red    { background:var(--red-pale); }    .stat-ic.red svg    { fill:var(--red); }
+.stat-ic.orange { background:var(--orange-pale); } .stat-ic.orange svg { fill:var(--orange); }
+.stat-ic.blue   { background:var(--blue-pale); }   .stat-ic.blue svg   { fill:var(--blue); }
+.stat-change { font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:20px; }
+.up { background:var(--green-pale); color:var(--green); }
+.down { background:var(--red-pale); color:var(--red); }
+.stat-val { font-family:'Fraunces',serif; font-size:1.65rem; color:var(--text); line-height:1; }
+.stat-lbl { font-size:0.73rem; color:var(--text-dim); font-weight:500; }
+
+/* ── TWO COL ── */
+.two-col { display:grid; grid-template-columns:1.4fr 1fr; gap:20px; margin-bottom:24px; }
+.three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:24px; }
+
+/* ── CARD ── */
+.card { background:var(--card); border-radius:18px; padding:22px; border:1px solid var(--border); box-shadow:var(--shadow); }
+.card-title { font-family:'Fraunces',serif; font-size:0.95rem; color:var(--primary); margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+.card-title svg { width:17px; height:17px; fill:var(--primary); }
+
+/* ── PROGRESS ── */
+.prog-wrap { margin-bottom:13px; }
+.prog-label { display:flex; justify-content:space-between; margin-bottom:5px; }
+.prog-label span:first-child { font-size:0.78rem; font-weight:600; color:var(--text); }
+.prog-label span:last-child { font-size:0.75rem; color:var(--text-dim); }
+.prog-bar { height:8px; background:var(--border); border-radius:20px; overflow:hidden; }
+.prog-fill { height:100%; border-radius:20px; transition:width 1.2s ease; }
+.fill-purple { background:var(--primary); }
+.fill-green  { background:var(--green); }
+.fill-orange { background:var(--orange); }
+.fill-blue   { background:var(--blue); }
+.fill-red    { background:var(--red); }
+
+/* ── CHART BAR ── */
+.chart-wrap { display:flex; align-items:flex-end; gap:10px; height:140px; margin-top:8px; }
+.chart-bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end; }
+.chart-bar { width:100%; border-radius:6px 6px 0 0; transition:height 1s ease; min-height:4px; }
+.chart-label { font-size:0.65rem; color:var(--text-dim); font-weight:600; text-align:center; }
+.chart-val { font-size:0.65rem; color:var(--text-dim); }
+
+/* ── INCOME VS EXPENSE ── */
+.fin-row { display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--border); }
+.fin-row:last-child { border-bottom:none; }
+.fin-label { font-size:0.82rem; font-weight:500; }
+.fin-amount { font-family:'Fraunces',serif; font-size:1rem; font-weight:600; }
+.fin-income { color:var(--green); }
+.fin-expense { color:var(--red); }
+.fin-balance { color:var(--primary); }
+
+/* ── TABLE ── */
+.table-wrap { background:var(--card); border-radius:16px; border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+table { width:100%; border-collapse:collapse; }
+thead tr { background:var(--bg); }
+th { padding:11px 14px; text-align:left; font-size:0.68rem; font-weight:700; color:var(--text-dim); letter-spacing:0.06em; text-transform:uppercase; border-bottom:1px solid var(--border); }
+td { padding:12px 14px; font-size:0.82rem; border-bottom:1px solid var(--border); color:var(--text); }
+tr:last-child td { border-bottom:none; }
+tbody tr { transition:background .15s; }
+tbody tr:hover { background:#f8fafc; }
+
+.badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:0.68rem; font-weight:700; }
+.badge-green  { background:var(--green-pale);   color:var(--green); }
+.badge-red    { background:var(--red-pale);     color:var(--red); }
+.badge-orange { background:var(--orange-pale);  color:var(--orange); }
+.badge-blue   { background:var(--blue-pale);    color:var(--blue); }
+.badge-purple { background:var(--primary-pale); color:var(--primary); }
+
+/* ── STUDENT CELL ── */
+.stu-cell { display:flex; align-items:center; gap:10px; }
+.stu-av { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.68rem; color:#fff; flex-shrink:0; }
+
+/* ── STAFF LOG ── */
+.log-item { display:flex; align-items:center; gap:14px; padding:11px 0; border-bottom:1px solid var(--border); }
+.log-item:last-child { border-bottom:none; }
+.log-av { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.72rem; color:#fff; flex-shrink:0; }
+.log-name { font-weight:600; font-size:0.82rem; }
+.log-action { font-size:0.72rem; color:var(--text-dim); }
+.log-time { margin-left:auto; font-size:0.72rem; color:var(--text-dim); white-space:nowrap; }
+.log-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+/* ── SUMMARY BOX ── */
+.summary-box { display:flex; flex-direction:column; gap:0; }
+.summary-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--border); }
+.summary-row:last-child { border-bottom:none; }
+.summary-label { font-size:0.82rem; color:var(--text-dim); }
+.summary-value { font-family:'Fraunces',serif; font-size:1rem; font-weight:600; }
+
+/* ── PROFILE MODAL ── */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:500; display:none; align-items:center; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal { background:#fff; border-radius:22px; width:480px; max-width:95vw; max-height:90vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,0.25); animation:popIn .3s ease; }
+.modal-head { background:var(--primary); border-radius:22px 22px 0 0; padding:22px 24px; display:flex; align-items:center; justify-content:space-between; }
+.modal-head h3 { font-family:'Fraunces',serif; color:#fff; font-size:1rem; }
+.modal-close { width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,0.15); border:none; color:#fff; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.modal-body { padding:24px; }
+.profile-hero { display:flex; align-items:center; gap:16px; margin-bottom:20px; padding-bottom:18px; border-bottom:1px solid var(--border); }
+.profile-av { width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.3rem; color:#fff; flex-shrink:0; }
+.profile-name { font-family:'Fraunces',serif; font-size:1.1rem; }
+.profile-sub { font-size:0.75rem; color:var(--text-dim); margin-top:3px; }
+.profile-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
+.profile-field label { display:block; font-size:0.63rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-dim); margin-bottom:3px; }
+.profile-field p { font-size:0.83rem; font-weight:600; }
+.grades-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.grade-box { background:var(--bg); border-radius:12px; padding:12px; text-align:center; }
+.grade-box .subj { font-size:0.68rem; color:var(--text-dim); font-weight:600; text-transform:uppercase; }
+.grade-box .score { font-family:'Fraunces',serif; font-size:1.3rem; color:var(--primary); margin:4px 0; }
+.grade-pill { display:inline-block; padding:2px 10px; border-radius:20px; font-size:0.7rem; font-weight:700; }
+.gA{background:var(--green-pale);color:var(--green);}
+.gB{background:var(--blue-pale);color:var(--blue);}
+.gC{background:var(--orange-pale);color:var(--orange);}
+.gD{background:var(--red-pale);color:var(--red);}
+
+/* ── TERM BUTTONS ── */
+.term-btn { background:transparent; border:none; border-radius:8px; padding:6px 12px; font-family:'DM Sans',sans-serif; font-size:0.75rem; font-weight:600; cursor:pointer; color:var(--text-dim); transition:all .2s; }
+.term-btn.active { background:var(--primary); color:#fff; }
+.term-btn:hover:not(.active) { background:var(--primary-pale); color:var(--primary); }
+
+/* ── TOAST ── */
+.toast { position:fixed; bottom:28px; right:28px; background:var(--primary); color:#fff; border-radius:14px; padding:14px 22px; font-weight:600; font-size:0.85rem; box-shadow:0 8px 24px rgba(74,16,128,0.4); display:none; align-items:center; gap:10px; z-index:9000; }
+.toast.show { display:flex; animation:slideIn .3s ease; }
+@keyframes slideIn { from{transform:translateX(60px);opacity:0} to{transform:translateX(0);opacity:1} }
+.toast svg { width:18px; height:18px; fill:#fff; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px) {
+  .stat-grid { grid-template-columns:repeat(2,1fr); }
+  .two-col,.three-col { grid-template-columns:1fr; }
+}
+@media(max-width:768px) {
+  .sidebar { width:56px; }
+  .sidebar-brand p,.nav-item span,.nav-label,.user-name,.user-role { display:none; }
+  .main { margin-left:56px; }
+  .search-wrap { width:160px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4l6 2.67V11c0 3.83-2.6 7.43-6 8.93-3.4-1.5-6-5.1-6-8.93V7.67L12 5z"/></svg>
+      </div>
+      <h1>EduCore</h1>
+      <p>Greenhill Academy · School Management</p>
+      <span class="login-role-badge">Principal Office</span>
+    </div>
+    <div class="login-field">
+      <label>Your Name</label>
+      <input type="text" id="loginName" placeholder="e.g. Dr. James Okello"/>
+    </div>
+    <div class="login-field">
+      <label>PIN</label>
+      <input type="password" id="loginPin" placeholder="Enter your PIN" maxlength="6" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div class="login-err" id="loginErr">❌ Incorrect name or PIN.</div>
+    <button class="btn-login" onclick="doLogin()">Enter Office</button>
+  </div>
+  <div class="login-footer">Powered by <strong>Nexlora Digital Systems</strong></div>
+</div>
+
+<!-- APP -->
+<div id="appShell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="edu">Edu<span>Core</span></div>
+      <p>Principal Office</p>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-av" id="sidebarAv">PR</div>
+      <div>
+        <div class="user-name" id="sidebarName">Principal</div>
+        <div class="user-role">Full Access</div>
+      </div>
+      <div class="online-dot"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" onclick="showPage('overview',this)">
+        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>Dashboard</span>
+      </div>
+      <div class="nav-label">Finance</div>
+      <div class="nav-item" onclick="showPage('finance',this)">
+        <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+        <span>Finance Report</span>
+      </div>
+      <div class="nav-item" onclick="showPage('payroll',this)">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        <span>Payroll Summary</span>
+      </div>
+      <div class="nav-label">Academic</div>
+      <div class="nav-item" onclick="showPage('performance',this)">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/></svg>
+        <span>Class Performance</span>
+      </div>
+      <div class="nav-item" onclick="showPage('students',this)">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <span>Student Search</span>
+      </div>
+      <div class="nav-label">Monitoring</div>
+      <div class="nav-item" onclick="showPage('stafflog',this)">
+        <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0013 21a9 9 0 000-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+        <span>Staff Activity</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-signout" onclick="doSignout()">
+        <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="topbarTitle">Dashboard Overview</span>
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input type="text" placeholder="Search student..." oninput="quickSearch(this.value)" id="topSearch"/>
+          <div class="search-dropdown" id="quickDrop"></div>
+        </div>
+        <div style="display:flex;gap:6px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:4px;">
+          <button class="term-btn active" onclick="selectTerm(1,this)">Term 1</button>
+          <button class="term-btn" onclick="selectTerm(2,this)">Term 2</button>
+          <button class="term-btn" onclick="selectTerm(3,this)">Term 3</button>
+        </div>
+        <span class="datetime" id="datetimeDisplay"></span>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ══ OVERVIEW ══ -->
+      <div id="page-overview" class="page active">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-ic purple"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div><span class="stat-change up" id="enrollChange">↑ 0</span></div>
+            <div class="stat-val" id="statEnrolled">—</div>
+            <div class="stat-lbl">Students Enrolled</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-ic green"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></div><span class="stat-change up">↑ Term 2</span></div>
+            <div class="stat-val" id="statCollected">—</div>
+            <div class="stat-lbl">Fees Collected</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-ic red"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div><span class="stat-change down" id="balChange">↓ 0</span></div>
+            <div class="stat-val" id="statBalance">—</div>
+            <div class="stat-lbl">Outstanding Balance</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-ic orange"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span class="stat-change up" id="paidChange">↑ 0%</span></div>
+            <div class="stat-val" id="statPaidPct">—</div>
+            <div class="stat-lbl">Collection Rate</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <!-- Fee collection by class -->
+          <div class="card">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+              Fee Collection by Class
+            </div>
+            <div id="classProgress"></div>
+          </div>
+
+          <!-- Monthly income chart -->
+          <div class="card">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><path d="M3 3v18h18V3H3zm16 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>
+              Income This Term
+            </div>
+            <div class="chart-wrap" id="incomeChart"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <!-- Finance summary -->
+          <div class="card">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+              Finance Summary
+            </div>
+            <div class="summary-box">
+              <div class="summary-row"><span class="summary-label">Total Fees Collected</span><span class="summary-value fin-income" id="sumCollected">UGX 0</span></div>
+              <div class="summary-row"><span class="summary-label">Total Expenses</span><span class="summary-value fin-expense" id="sumExpenses">UGX 0</span></div>
+              <div class="summary-row"><span class="summary-label">Worker Salaries</span><span class="summary-value fin-expense" id="sumSalaries">UGX 0</span></div>
+              <div class="summary-row"><span class="summary-label" style="font-weight:700">Net Balance</span><span class="summary-value fin-balance" style="font-size:1.2rem" id="sumNet">UGX 0</span></div>
+            </div>
+          </div>
+
+          <!-- Staff activity -->
+          <div class="card">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0013 21a9 9 0 000-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+              Recent Staff Activity
+            </div>
+            <div id="staffLogList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ FINANCE PAGE ══ -->
+      <div id="page-finance" class="page">
+        <div class="three-col">
+          <div class="card" style="text-align:center">
+            <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Total Income</div>
+            <div style="font-family:'Fraunces',serif;font-size:2rem;color:var(--green)" id="finIncome">UGX 0</div>
+          </div>
+          <div class="card" style="text-align:center">
+            <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Total Expenses</div>
+            <div style="font-family:'Fraunces',serif;font-size:2rem;color:var(--red)" id="finExpense">UGX 0</div>
+          </div>
+          <div class="card" style="text-align:center">
+            <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Net Balance</div>
+            <div style="font-family:'Fraunces',serif;font-size:2rem;color:var(--primary)" id="finNet">UGX 0</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/></svg>Fee Collection Progress</div>
+            <div id="finClassProgress"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24"><path d="M3 3v18h18V3H3zm16 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>Expense Breakdown</div>
+            <div id="expBreakdown"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Students with Outstanding Balance</div>
+          <div class="table-wrap" style="box-shadow:none;border:none">
+            <table>
+              <thead><tr><th>Student</th><th>Class</th><th>Term Fee</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+              <tbody id="owingBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PAYROLL PAGE ══ -->
+      <div id="page-payroll" class="page">
+        <div class="three-col">
+          <div class="card" style="text-align:center">
+            <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:6px;font-weight:600;text-transform:uppercase">Total Workers</div>
+            <div style="font-family:'Fraunces',serif;font-size:2rem;color:var(--primary)" id="payTotal">0</div>
+          </div>
+          <div class="card" style="text-align:center">
+            <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:6px;font-weight:600;text-transform:uppercase">Monthly Payroll</div>
+            <div style="font-family:'Fraunces',serif;font-size:2rem;color:var(--red)" id="payMonthly">UGX 0</div>
+          </div>
+          <div class="card" style="text-align:center">
+            <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:6px;font-weight:600;text-transform:uppercase">Active Staff</div>
+            <div style="font-family:'Fraunces',serif;font-size:2rem;color:var(--green)" id="payActive">0</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Worker</th><th>Role</th><th>Pay Type</th><th>Pay Amount</th><th>Phone</th><th>Status</th></tr></thead>
+            <tbody id="payrollBody"><tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-dim)">⏳ Loading workers...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ PERFORMANCE PAGE ══ -->
+      <div id="page-performance" class="page">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/></svg>Average Score by Subject</div>
+            <div id="subjectProgress"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24"><path d="M3 3v18h18V3H3zm16 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>Grade Distribution</div>
+            <div class="chart-wrap" id="gradeChart"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Top Performing Students</div>
+          <div class="table-wrap" style="box-shadow:none;border:none">
+            <table>
+              <thead><tr><th>Rank</th><th>Student</th><th>Class</th><th>English</th><th>Math</th><th>Science</th><th>SST</th><th>Average</th></tr></thead>
+              <tbody id="topStudentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ STUDENTS PAGE ══ -->
+      <div id="page-students" class="page">
+        <div class="card" style="margin-bottom:20px">
+          <input type="text" id="stuSearch" placeholder="Search by name, class or ID..." oninput="filterStudents(this.value)"
+            style="width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;color:var(--text)"/>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Class</th><th>Parent</th><th>Phone</th><th>English</th><th>Math</th><th>Balance</th><th>Status</th></tr></thead>
+            <tbody id="stuBody"><tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text-dim)">⏳ Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ STAFF LOG PAGE ══ -->
+      <div id="page-stafflog" class="page">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0013 21a9 9 0 000-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>All Staff Activity Today</div>
+            <div id="fullStaffLog"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Staff Currently Signed In</div>
+            <div id="signedInList"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Student Profile</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body" id="profileBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg><span id="toastMsg"></span></div>
+
+<script>
+// ── CONFIG ──
+const SHEET_ID = '1xyxccJv5_KHPRlU_5m34hBKJORR3YX9dzSCRkmOASUA';
+const STUDENTS_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Sheet1`;
+const WORKERS_URL  = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Workers`;
+
+const ACCOUNTS = { 'principal': '9999', 'dr. james okello': '1234' };
+const avatarColors = ['#4a1080','#117a65','#1b4f72','#b7770d','#c0392b','#2e86c1','#6c1db5'];
+const logColors = ['#4a1080','#1b4f72','#1a7a4a','#d35400'];
+
+let students = [];
+let workers  = [];
+let currentUser = '';
+
+// Demo staff log
+const staffLog = [
+  { name:'Sarah Namukasa', role:'Accountant', action:'Signed In',  time:'7:58 AM', color:'#1b4f72', active:true },
+  { name:'Grace Nakato',   role:'Admin',      action:'Signed In',  time:'8:02 AM', color:'#1a7a4a', active:true },
+  { name:'John Ssali',     role:'Accountant', action:'Signed Out', time:'5:00 PM', color:'#4a1080', active:false },
+];
+
+let currentTerm = 2;
+function selectTerm(term, el) {
+  currentTerm = term;
+  document.querySelectorAll('.term-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderAll();
+  showToast(`Viewing Term ${term} data`);
+}
+
+// ── LOGIN ──
+function doLogin() {
+  const name = document.getElementById('loginName').value.trim().toLowerCase();
+  const pin  = document.getElementById('loginPin').value.trim();
+  const err  = document.getElementById('loginErr');
+  if(ACCOUNTS[name] && ACCOUNTS[name] === pin) {
+    currentUser = document.getElementById('loginName').value.trim();
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appShell').classList.add('visible');
+    document.getElementById('sidebarName').textContent = currentUser;
+    document.getElementById('sidebarAv').textContent = currentUser.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    loadAll();
+  } else {
+    err.classList.add('show');
+    setTimeout(()=>err.classList.remove('show'), 3000);
+  }
+}
+
+function doSignout() {
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('appShell').classList.remove('visible');
+  document.getElementById('loginName').value = '';
+  document.getElementById('loginPin').value = '';
+}
+
+// ── DATETIME ──
+function updateDateTime() {
+  const now = new Date();
+  document.getElementById('datetimeDisplay').textContent =
+    now.toLocaleDateString('en-UG',{weekday:'short',day:'numeric',month:'short',year:'numeric'}) +
+    ' · ' + now.toLocaleTimeString('en-UG',{hour:'2-digit',minute:'2-digit'});
+}
+
+// ── FETCH ──
+async function fetchSheet(url) {
+  const res = await fetch(url);
+  const text = await res.text();
+  const json = JSON.parse(text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);/)[1]);
+  return json.table.rows.map(r=>r.c.map(c=>c?(c.v!==null?c.v:''):''));
+}
+
+async function loadAll() {
+  try {
+    const rows = await fetchSheet(STUDENTS_URL);
+    students = rows.slice(1).filter(r=>r[1]).map(r=>({
+      id:      String(r[0]||''),
+      name:    r[1]||'',
+      class:   r[2]||'',
+      parent:  r[3]||'',
+      phone:   String(r[4]||''),
+      termFee: parseFloat(r[5])||0,
+      paid:    parseFloat(r[6])||0,
+      balance: parseFloat(r[13])||(parseFloat(r[5])-parseFloat(r[6]))||0,
+      english: parseFloat(r[7])||0,
+      math:    parseFloat(r[8])||0,
+      science: parseFloat(r[9])||0,
+      sst:     parseFloat(r[10])||0,
+    }));
+  } catch(e) { students = getSampleStudents(); }
+
+  try {
+    const wrows = await fetchSheet(WORKERS_URL);
+    workers = wrows.slice(1).filter(r=>r[1]).map(r=>({
+      id: String(r[0]||''), name:r[1]||'', role:r[2]||'', phone:String(r[3]||''),
+      payType:r[5]||'Monthly', payAmt:parseFloat(r[6])||0, status:r[8]||'Active',
+    }));
+  } catch(e) { workers = []; }
+
+  renderAll();
+}
+
+function getSampleStudents() {
+  return [
+    {id:'GH-001',name:'Aisha Nakato',   class:'P.6A',parent:'Sarah Nakato',  phone:'0772100001',termFee:500000,paid:450000,balance:50000, english:82,math:91,science:78,sst:85},
+    {id:'GH-002',name:'Brian Ssemanda', class:'P.4B',parent:'John Ssemanda', phone:'0751200002',termFee:400000,paid:400000,balance:0,     english:75,math:88,science:70,sst:72},
+    {id:'GH-003',name:'Grace Nalubega', class:'P.7A',parent:'Peter Nalubega',phone:'0700300003',termFee:550000,paid:550000,balance:0,     english:94,math:89,science:92,sst:88},
+    {id:'GH-004',name:'David Ochieng',  class:'P.3C',parent:'Mary Ochieng',  phone:'0785400004',termFee:380000,paid:320000,balance:60000, english:68,math:74,science:65,sst:70},
+    {id:'GH-005',name:'Fatuma Nabirye', class:'P.5B',parent:'Hassan Nabirye',phone:'0704500005',termFee:450000,paid:450000,balance:0,     english:87,math:83,science:80,sst:86},
+    {id:'GH-006',name:'Ivan Byaruhanga',class:'P.2A',parent:'Rose Byaruhanga',phone:'0756600006',termFee:350000,paid:200000,balance:150000,english:60,math:65,science:62,sst:58},
+  ];
+}
+
+function renderAll() {
+  renderOverview();
+  renderFinance();
+  renderPayroll();
+  renderPerformance();
+  renderStudents(students);
+  renderStaffLog();
+}
+
+// ── OVERVIEW ──
+function renderOverview() {
+  const total     = students.length;
+  const collected = students.reduce((s,x)=>s+x.paid,0);
+  const balance   = students.reduce((s,x)=>s+x.balance,0);
+  const termFees  = students.reduce((s,x)=>s+x.termFee,0);
+  const pct       = termFees>0 ? Math.round((collected/termFees)*100) : 0;
+  const paidCount = students.filter(s=>s.balance===0).length;
+
+  document.getElementById('statEnrolled').textContent  = total;
+  document.getElementById('statCollected').textContent = 'UGX ' + fmt(collected);
+  document.getElementById('statBalance').textContent   = 'UGX ' + fmt(balance);
+  document.getElementById('statPaidPct').textContent   = pct + '%';
+  document.getElementById('enrollChange').textContent  = '↑ ' + paidCount + ' paid';
+  document.getElementById('balChange').textContent     = '↓ ' + (total - paidCount) + ' owing';
+  document.getElementById('paidChange').textContent    = pct >= 70 ? '↑ Good' : '↓ Low';
+
+  document.getElementById('sumCollected').textContent = 'UGX ' + fmt(collected);
+  document.getElementById('sumExpenses').textContent  = 'UGX 6,800,000';
+  document.getElementById('sumSalaries').textContent  = 'UGX 3,200,000';
+  document.getElementById('sumNet').textContent       = 'UGX ' + fmt(collected - 6800000);
+
+  // class progress
+  const classes = [...new Set(students.map(s=>s.class))].sort();
+  document.getElementById('classProgress').innerHTML = classes.map(cls=>{
+    const clsStudents = students.filter(s=>s.class===cls);
+    const clsPaid = clsStudents.reduce((a,s)=>a+s.paid,0);
+    const clsFee  = clsStudents.reduce((a,s)=>a+s.termFee,0);
+    const pct = clsFee>0 ? Math.round((clsPaid/clsFee)*100) : 0;
+    const fillClass = pct>=80?'fill-green':pct>=60?'fill-blue':'fill-orange';
+    return `<div class="prog-wrap">
+      <div class="prog-label"><span>${cls} (${clsStudents.length})</span><span>${pct}%</span></div>
+      <div class="prog-bar"><div class="prog-fill ${fillClass}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  // income chart
+  const months = ['Jan','Feb','Mar','Apr','May','Jun'];
+  const vals   = [4100000,3800000,2900000,1200000,1800000,collected];
+  const maxVal = Math.max(...vals);
+  document.getElementById('incomeChart').innerHTML = months.map((m,i)=>{
+    const h = Math.round((vals[i]/maxVal)*100);
+    const color = i===5?'var(--primary)':'var(--primary-pale)';
+    return `<div class="chart-bar-wrap">
+      <div class="chart-val">${i===5?fmt(vals[i]/1000000)+'M':''}</div>
+      <div class="chart-bar" style="height:${h}%;background:${color}"></div>
+      <div class="chart-label">${m}</div>
+    </div>`;
+  }).join('');
+
+  // staff log preview
+  document.getElementById('staffLogList').innerHTML = staffLog.slice(0,4).map(l=>`
+    <div class="log-item">
+      <div class="log-av" style="background:${l.color}">${l.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}</div>
+      <div>
+        <div class="log-name">${l.name}</div>
+        <div class="log-action">${l.role} · ${l.action}</div>
+      </div>
+      <div class="log-time">${l.time}</div>
+      <div class="log-dot" style="background:${l.active?'#3bff8f':'#aaa'}"></div>
+    </div>`).join('');
+}
+
+// ── FINANCE ──
+function renderFinance() {
+  const collected = students.reduce((s,x)=>s+x.paid,0);
+  const expenses  = 6800000;
+  const net       = collected - expenses;
+
+  document.getElementById('finIncome').textContent  = 'UGX ' + fmt(collected);
+  document.getElementById('finExpense').textContent = 'UGX ' + fmt(expenses);
+  document.getElementById('finNet').textContent     = 'UGX ' + fmt(net);
+
+  // class progress finance
+  const classes = [...new Set(students.map(s=>s.class))].sort();
+  document.getElementById('finClassProgress').innerHTML = classes.map(cls=>{
+    const clsStudents = students.filter(s=>s.class===cls);
+    const clsPaid = clsStudents.reduce((a,s)=>a+s.paid,0);
+    const clsFee  = clsStudents.reduce((a,s)=>a+s.termFee,0);
+    const pct = clsFee>0 ? Math.round((clsPaid/clsFee)*100) : 0;
+    const fillClass = pct>=80?'fill-green':pct>=60?'fill-blue':'fill-orange';
+    return `<div class="prog-wrap">
+      <div class="prog-label"><span>${cls}</span><span>UGX ${fmt(clsPaid)} / ${fmt(clsFee)} (${pct}%)</span></div>
+      <div class="prog-bar"><div class="prog-fill ${fillClass}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  // expense breakdown
+  const cats = [{n:'Payroll',a:3200000,c:'fill-blue'},{n:'Utilities',a:415000,c:'fill-orange'},{n:'Maintenance',a:750000,c:'fill-red'},{n:'Supplies',a:180000,c:'fill-purple'},{n:'Activities',a:290000,c:'fill-green'}];
+  document.getElementById('expBreakdown').innerHTML = cats.map(c=>{
+    const pct = Math.round((c.a/expenses)*100);
+    return `<div class="prog-wrap">
+      <div class="prog-label"><span>${c.n}</span><span>UGX ${fmt(c.a)} (${pct}%)</span></div>
+      <div class="prog-bar"><div class="prog-fill ${c.c}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  // owing table
+  const owing = students.filter(s=>s.balance>0).sort((a,b)=>b.balance-a.balance);
+  document.getElementById('owingBody').innerHTML = owing.length ? owing.map(s=>`
+    <tr onclick="viewProfile(students.indexOf(s))">
+      <td><div class="stu-cell">${av(s.name)}<span style="font-weight:600">${s.name}</span></div></td>
+      <td><span class="badge badge-purple">${s.class}</span></td>
+      <td>UGX ${fmt(s.termFee)}</td>
+      <td style="color:var(--green);font-weight:600">UGX ${fmt(s.paid)}</td>
+      <td style="color:var(--red);font-weight:700">UGX ${fmt(s.balance)}</td>
+      <td><span class="badge badge-red">Owing</span></td>
+    </tr>`).join('') :
+    `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--green);font-weight:600">🎉 All students have cleared fees!</td></tr>`;
+}
+
+// ── PAYROLL ──
+function renderPayroll() {
+  const monthly = workers.filter(w=>w.status==='Active'&&w.payType==='Monthly').reduce((s,w)=>s+w.payAmt,0);
+  document.getElementById('payTotal').textContent   = workers.length;
+  document.getElementById('payMonthly').textContent = 'UGX ' + fmt(monthly||3200000);
+  document.getElementById('payActive').textContent  = workers.filter(w=>w.status==='Active').length || workers.length;
+
+  const body = document.getElementById('payrollBody');
+  if(!workers.length) {
+    body.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-dim)">No workers data. Add workers in Admin dashboard.</td></tr>`;
+    return;
+  }
+  body.innerHTML = workers.map(w=>`
+    <tr>
+      <td><div class="stu-cell"><div class="stu-av" style="background:${avatarColors[w.name.charCodeAt(0)%avatarColors.length]}">${w.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()}</div><span style="font-weight:600">${w.name}</span></div></td>
+      <td>${w.role}</td>
+      <td><span class="badge badge-blue">${w.payType}</span></td>
+      <td style="font-weight:700">UGX ${fmt(w.payAmt)}</td>
+      <td>${w.phone}</td>
+      <td><span class="badge ${w.status==='Active'?'badge-green':'badge-red'}">${w.status}</span></td>
+    </tr>`).join('');
+}
+
+// ── PERFORMANCE ──
+function renderPerformance() {
+  const avg = sub => students.length ? Math.round(students.reduce((s,x)=>s+x[sub],0)/students.length) : 0;
+  const subjects = [{name:'English',key:'english',c:'fill-purple'},{name:'Mathematics',key:'math',c:'fill-blue'},{name:'Science',key:'science',c:'fill-green'},{name:'SST',key:'sst',c:'fill-orange'}];
+  document.getElementById('subjectProgress').innerHTML = subjects.map(s=>`
+    <div class="prog-wrap">
+      <div class="prog-label"><span>${s.name}</span><span>${avg(s.key)}/100</span></div>
+      <div class="prog-bar"><div class="prog-fill ${s.c}" style="width:${avg(s.key)}%"></div></div>
+    </div>`).join('');
+
+  // grade chart
+  const grades = {A:0,B:0,C:0,D:0};
+  students.forEach(s=>{
+    [s.english,s.math,s.science,s.sst].forEach(score=>{
+      if(score>=80)grades.A++; else if(score>=65)grades.B++; else if(score>=50)grades.C++; else grades.D++;
+    });
+  });
+  const maxG = Math.max(...Object.values(grades))||1;
+  const gColors = {A:'var(--green)',B:'var(--blue)',C:'var(--orange)',D:'var(--red)'};
+  document.getElementById('gradeChart').innerHTML = Object.entries(grades).map(([g,v])=>`
+    <div class="chart-bar-wrap">
+      <div class="chart-val">${v}</div>
+      <div class="chart-bar" style="height:${Math.round((v/maxG)*100)}%;background:${gColors[g]}"></div>
+      <div class="chart-label">Grade ${g}</div>
+    </div>`).join('');
+
+  // top students
+  const ranked = [...students].map(s=>({...s,avg:Math.round((s.english+s.math+s.science+s.sst)/4)})).sort((a,b)=>b.avg-a.avg);
+  document.getElementById('topStudentsBody').innerHTML = ranked.slice(0,10).map((s,i)=>`
+    <tr onclick="viewProfile(students.indexOf(s))">
+      <td><b>#${i+1}</b></td>
+      <td><div class="stu-cell">${av(s.name)}<span style="font-weight:600">${s.name}</span></div></td>
+      <td><span class="badge badge-purple">${s.class}</span></td>
+      <td>${s.english}</td><td>${s.math}</td><td>${s.science}</td><td>${s.sst}</td>
+      <td><b style="color:var(--primary)">${s.avg}%</b></td>
+    </tr>`).join('');
+}
+
+// ── STUDENTS TABLE ──
+function renderStudents(list) {
+  const body = document.getElementById('stuBody');
+  if(!list.length) { body.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-dim)">No students found.</td></tr>`; return; }
+  body.innerHTML = list.map(s=>`
+    <tr onclick="viewProfile(students.indexOf(s))">
+      <td><div class="stu-cell">${av(s.name)}<div><div style="font-weight:600">${s.name}</div><div style="font-size:0.68rem;color:var(--text-dim)">${s.id}</div></div></div></td>
+      <td><span class="badge badge-purple">${s.class}</span></td>
+      <td>${s.parent}</td><td>${s.phone}</td>
+      <td>${s.english||'—'}</td><td>${s.math||'—'}</td>
+      <td style="font-weight:700;color:${s.balance>0?'var(--red)':'var(--green)'}">UGX ${fmt(s.balance)}</td>
+      <td><span class="badge ${s.balance===0?'badge-green':s.balance<100000?'badge-orange':'badge-red'}">${s.balance===0?'Paid':s.balance<100000?'Partial':'Owing'}</span></td>
+    </tr>`).join('');
+}
+
+function filterStudents(val) {
+  if(!val.trim()) { renderStudents(students); return; }
+  renderStudents(students.filter(s=>
+    s.name.toLowerCase().includes(val.toLowerCase())||
+    s.id.toLowerCase().includes(val.toLowerCase())||
+    s.class.toLowerCase().includes(val.toLowerCase())
+  ));
+}
+
+// ── STAFF LOG ──
+function renderStaffLog() {
+  document.getElementById('fullStaffLog').innerHTML = staffLog.map(l=>`
+    <div class="log-item">
+      <div class="log-av" style="background:${l.color}">${l.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}</div>
+      <div><div class="log-name">${l.name}</div><div class="log-action">${l.role} · ${l.action}</div></div>
+      <div class="log-time">${l.time}</div>
+      <div class="log-dot" style="background:${l.active?'#3bff8f':'#ccc'}"></div>
+    </div>`).join('');
+
+  const signedIn = staffLog.filter(l=>l.active);
+  document.getElementById('signedInList').innerHTML = signedIn.length ? signedIn.map(l=>`
+    <div class="log-item">
+      <div class="log-av" style="background:${l.color}">${l.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}</div>
+      <div><div class="log-name">${l.name}</div><div class="log-action">${l.role}</div></div>
+      <div class="log-time">Since ${l.time}</div>
+      <div class="log-dot" style="background:#3bff8f;box-shadow:0 0 6px #3bff8f"></div>
+    </div>`).join('') :
+    `<div style="text-align:center;padding:24px;color:var(--text-dim)">No staff currently signed in.</div>`;
+}
+
+// ── QUICK SEARCH ──
+function quickSearch(val) {
+  const drop = document.getElementById('quickDrop');
+  if(!val.trim()) { drop.classList.remove('show'); return; }
+  const found = students.filter(s=>s.name.toLowerCase().includes(val.toLowerCase())||s.id.toLowerCase().includes(val.toLowerCase()));
+  if(!found.length) { drop.classList.remove('show'); return; }
+  drop.classList.add('show');
+  drop.innerHTML = found.slice(0,5).map(s=>`
+    <div onclick="viewProfile(${students.indexOf(s)});document.getElementById('quickDrop').classList.remove('show');document.getElementById('topSearch').value=''"
+      style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border)"
+      onmouseover="this.style.background='var(--primary-pale)'" onmouseout="this.style.background='#fff'">
+      <div style="font-weight:600;font-size:0.85rem">${s.name}</div>
+      <div style="font-size:0.72rem;color:var(--text-dim)">${s.id} · ${s.class} · Avg: ${Math.round((s.english+s.math+s.science+s.sst)/4)}%</div>
+    </div>`).join('');
+}
+
+// ── PROFILE MODAL ──
+function viewProfile(idx) {
+  const s = students[idx];
+  if(!s) return;
+  const color = avatarColors[s.name.charCodeAt(0)%avatarColors.length];
+  const init = s.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const avgScore = Math.round((s.english+s.math+s.science+s.sst)/4);
+  const gradeLabel = sc => sc>=80?'A':sc>=65?'B':sc>=50?'C':'D';
+  const gradeClass = g => ({A:'gA',B:'gB',C:'gC',D:'gD'}[g]);
+
+  document.getElementById('profileBody').innerHTML = `
+    <div class="profile-hero">
+      <div class="profile-av" style="background:${color}">${init}</div>
+      <div>
+        <div class="profile-name">${s.name}</div>
+        <div class="profile-sub">${s.id} · ${s.class}</div>
+        <div style="margin-top:8px;display:flex;gap:8px">
+          <span class="badge ${s.balance===0?'badge-green':s.balance<100000?'badge-orange':'badge-red'}">${s.balance===0?'Fully Paid':s.balance<100000?'Partial':'Owing'}</span>
+          <span class="badge badge-purple">Avg: ${avgScore}%</span>
+        </div>
+      </div>
+    </div>
+    <div class="profile-grid">
+      <div class="profile-field"><label>Parent</label><p>${s.parent}</p></div>
+      <div class="profile-field"><label>Phone</label><p>${s.phone}</p></div>
+      <div class="profile-field"><label>Term Fee</label><p>UGX ${fmt(s.termFee)}</p></div>
+      <div class="profile-field"><label>Amount Paid</label><p style="color:var(--green)">UGX ${fmt(s.paid)}</p></div>
+      <div class="profile-field"><label>Balance</label><p style="color:${s.balance>0?'var(--red)':'var(--green)'}">UGX ${fmt(s.balance)}</p></div>
+    </div>
+    <div style="font-family:'Fraunces',serif;font-size:0.9rem;color:var(--primary);margin-bottom:12px">Academic Results</div>
+    <div class="grades-grid">
+      ${[{sub:'English',score:s.english},{sub:'Math',score:s.math},{sub:'Science',score:s.science},{sub:'SST',score:s.sst}].map(g=>`
+      <div class="grade-box">
+        <div class="subj">${g.sub}</div>
+        <div class="score">${g.score||'—'}</div>
+        <span class="grade-pill ${gradeClass(gradeLabel(g.score))}">${g.score?gradeLabel(g.score):'—'}</span>
+      </div>`).join('')}
+    </div>
+    <div style="margin-top:20px;text-align:right">
+      <button class="btn-login" style="width:auto;padding:10px 24px;border-radius:10px;font-size:0.82rem" onclick="closeModal()">Close</button>
+    </div>`;
+  document.getElementById('profileModal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('profileModal').classList.remove('open'); }
+
+// ── HELPERS ──
+function av(name) {
+  const color = avatarColors[name.charCodeAt(0)%avatarColors.length];
+  const init = name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  return `<div class="stu-av" style="background:${color}">${init}</div>`;
+}
+function fmt(n) { return Number(n).toLocaleString(); }
+function showToast(msg) {
+  document.getElementById('toastMsg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+function showPage(page, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(el) el.classList.add('active');
+  const titles = {overview:'Dashboard Overview',finance:'Finance Report',payroll:'Payroll Summary',performance:'Class Performance',students:'Student Search',stafflog:'Staff Activity Log'};
+  document.getElementById('topbarTitle').textContent = titles[page]||page;
+}
+
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.search-wrap')) document.getElementById('quickDrop').classList.remove('show');
+});
+document.getElementById('profileModal').addEventListener('click', e=>{
+  if(e.target===document.getElementById('profileModal')) closeModal();
+});
+</script>
+</body>
+</html>
